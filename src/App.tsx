@@ -22,7 +22,7 @@ function App() {
                 } />
 
               <Route path="/login" element={<Login />} />
-              <Route path="/branch" element={<BranchPage />} />
+              <Route path="/branch/:branchId" element={<BranchPage />} />
             </Routes>
 
 
