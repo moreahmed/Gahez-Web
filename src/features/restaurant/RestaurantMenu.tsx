@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import api from "../../utils/api";
 import IMenuItem from "../../interfaces/IMenuItem";
 import FileService from "../../services/fileService";
@@ -100,9 +100,10 @@ export default function RestaurantMenu() {
             {/* Menu Items Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {menuItems.filter(item => item.category === selectedCategory || selectedCategory === null).map(item => (
-                    <div 
+                    <Link
+                        to={`/item/${item.id}`}
+                        className="border rounded-lg overflow-hidden hover:shadow-shadow-lg transition-transition duration-200 bg-bg-primary border-border-light" 
                         key={item.id}
-                        className="border rounded-lg overflow-hidden hover:shadow-shadow-lg transition-transition duration-200 bg-bg-primary border-border-light"
                     >
                         {/* Item Image */}
                         <div className="aspect-w-16 aspect-h-12 overflow-hidden">
@@ -120,7 +121,7 @@ export default function RestaurantMenu() {
                                     {item.name}
                                 </h3>
                                 <span className="text-xl font-bold text-color-primary">
-                                    ${item.price}
+                                    {item.price} L.E.
                                 </span>
                             </div>
 
@@ -141,7 +142,7 @@ export default function RestaurantMenu() {
                                 </span>
                             </div>
                         </div>
-                    </div>
+                    </Link>
                 ))}
             </div>
 

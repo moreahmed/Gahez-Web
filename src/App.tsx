@@ -4,6 +4,7 @@ import { AuthProvider } from './features/auth/AuthContext'
 import Login from './routes/Login'
 import BranchPage from './routes/Branch'
 import ProtectedRoute from './features/auth/ProtectedRoute'
+import Item from './routes/Item'
 
 function App() {
 
@@ -23,6 +24,9 @@ function App() {
 
               <Route path="/login" element={<Login />} />
               <Route path="/branch/:branchId" element={<BranchPage />} />
+              <Route path='/item/:itemId' element={
+                  <Item />
+              } />
             </Routes>
 
 
