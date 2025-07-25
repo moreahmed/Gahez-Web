@@ -1,3 +1,4 @@
+import CartItem from "../../interfaces/ICartItem";
 import IMenuItem from "../../interfaces/IMenuItem";
 
 export default interface IOrder {
@@ -6,7 +7,7 @@ export default interface IOrder {
     customerId: string;
     customer: string;
     orderType: string;
-    orderItems: IMenuItem[];
+    orderItems: CartItem[];
     paymentMethod: string;
     orderDate: string;
     orderStatus: string;

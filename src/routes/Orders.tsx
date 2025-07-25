@@ -3,8 +3,8 @@ import { useAuth } from "../features/auth/AuthContext"
 import IOrder from "../features/order/IOrder";
 import api, { setAuthToken } from "../utils/api";
 import { Icon } from "@iconify/react";
+import { Link } from "react-router-dom";
 
-// Order Card Component
 function OrderCard({ order }: { order: IOrder }) {
     const getStatusConfig = () => {
         if (order.orderStatus === "Ready") {
@@ -27,57 +27,59 @@ function OrderCard({ order }: { order: IOrder }) {
     const statusConfig = getStatusConfig();
 
     return (
-        <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6 hover:shadow-shadow-lg transition-shadow duration-200">
-            
-            {/* Order Header */}
-            <div className="flex items-start justify-between mb-4">
-                <div>
-                    <h3 className="text-lg font-bold text-text-primary flex items-center">
-                        <Icon icon="mdi:store" className="w-5 h-5 mr-2 text-color-primary" />
-                        {order.restaurantName}
-                    </h3>
-                    {order.orderNumber && (
-                        <p className="text-sm text-text-muted">Order #{order.orderNumber}</p>
+        <Link to={`/orders/${order.orderId}`} className="block">
+            <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6 hover:shadow-shadow-lg transition-shadow duration-200">
+                
+                {/* Order Header */}
+                <div className="flex items-start justify-between mb-4">
+                    <div>
+                        <h3 className="text-lg font-bold text-text-primary flex items-center">
+                            <Icon icon="mdi:store" className="w-5 h-5 mr-2 text-color-primary" />
+                            {order.restaurantName}
+                        </h3>
+                        {order.orderNumber && (
+                            <p className="text-sm text-text-muted">Order #{order.orderNumber}</p>
+                        )}
+                    </div>
+                    <div className={`flex items-center px-3 py-1 ${statusConfig.bgColor} ${statusConfig.textColor} text-sm font-medium rounded-full`}>
+                        <Icon icon={statusConfig.icon} className="w-4 h-4 mr-1" />
+                        {statusConfig.label}
+                    </div>
+                </div>
+
+                {/* Order Details */}
+                <div className="space-y-3 text-sm">
+                    <div className="flex items-center text-text-secondary">
+                        <Icon icon={order.orderType === "Dine In" ? "mdi:silverware-fork-knife" : order.orderType === "Takeaway" ? "mdi:shopping-outline" : "mdi:truck-delivery-outline"} className="w-4 h-4 mr-2" />
+                        {order.orderType}
+                    </div>
+                    <div className="flex items-center text-text-secondary">
+                        <Icon icon="mdi:calendar" className="w-4 h-4 mr-2" />
+                        {new Date(order.orderDate).toLocaleDateString()}
+                    </div>
+                    <div className="flex items-center text-text-secondary">
+                        <Icon icon={order.paymentMethod === "Cash" ? "mdi:cash" : "mdi:credit-card"} className="w-4 h-4 mr-2" />
+                        {order.paymentMethod}
+                    </div>
+                    {order.tableNumber && (
+                        <div className="flex items-center text-text-secondary">
+                            <Icon icon="mdi:table-chair" className="w-4 h-4 mr-2" />
+                            Table {order.tableNumber}
+                        </div>
                     )}
                 </div>
-                <div className={`flex items-center px-3 py-1 ${statusConfig.bgColor} ${statusConfig.textColor} text-sm font-medium rounded-full`}>
-                    <Icon icon={statusConfig.icon} className="w-4 h-4 mr-1" />
-                    {statusConfig.label}
-                </div>
-            </div>
 
-            {/* Order Details */}
-            <div className="space-y-3 text-sm">
-                <div className="flex items-center text-text-secondary">
-                    <Icon icon={order.orderType === "Dine In" ? "mdi:silverware-fork-knife" : order.orderType === "Takeaway" ? "mdi:shopping-outline" : "mdi:truck-delivery-outline"} className="w-4 h-4 mr-2" />
-                    {order.orderType}
-                </div>
-                <div className="flex items-center text-text-secondary">
-                    <Icon icon="mdi:calendar" className="w-4 h-4 mr-2" />
-                    {new Date(order.orderDate).toLocaleDateString()}
-                </div>
-                <div className="flex items-center text-text-secondary">
-                    <Icon icon={order.paymentMethod === "Cash" ? "mdi:cash" : "mdi:credit-card"} className="w-4 h-4 mr-2" />
-                    {order.paymentMethod}
-                </div>
-                {order.tableNumber && (
-                    <div className="flex items-center text-text-secondary">
-                        <Icon icon="mdi:table-chair" className="w-4 h-4 mr-2" />
-                        Table {order.tableNumber}
+                {/* Payment Status */}
+                <div className="flex items-center justify-between mt-4 pt-4 border-t border-border-light">
+                    <div className="flex items-center">
+                        <Icon icon={order.isPaid ? "mdi:check-circle" : "mdi:clock-outline"} className={`w-4 h-4 mr-2 ${order.isPaid ? "text-green-500" : "text-yellow-500"}`} />
+                        <span className={`text-sm font-medium ${order.isPaid ? "text-green-600" : "text-yellow-600"}`}>
+                            {order.isPaid ? "Paid" : "Pending Payment"}
+                        </span>
                     </div>
-                )}
-            </div>
-
-            {/* Payment Status */}
-            <div className="flex items-center justify-between mt-4 pt-4 border-t border-border-light">
-                <div className="flex items-center">
-                    <Icon icon={order.isPaid ? "mdi:check-circle" : "mdi:clock-outline"} className={`w-4 h-4 mr-2 ${order.isPaid ? "text-green-500" : "text-yellow-500"}`} />
-                    <span className={`text-sm font-medium ${order.isPaid ? "text-green-600" : "text-yellow-600"}`}>
-                        {order.isPaid ? "Paid" : "Pending Payment"}
-                    </span>
                 </div>
             </div>
-        </div>
+        </Link>
     );
 }
 

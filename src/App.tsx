@@ -10,6 +10,7 @@ import { CartProvider } from './features/cart/CartContext'
 import Cart from './routes/Cart'
 import Checkout from './routes/Checkout'
 import Orders from './routes/Orders'
+import Order from './routes/Order'
 
 function App() {
 
@@ -50,6 +51,12 @@ function App() {
                 <Route path="/orders" element={
                   <ProtectedRoute>
                     <Orders />
+                  </ProtectedRoute>
+                } />
+
+                <Route path='/orders/:orderId' element={
+                  <ProtectedRoute>
+                    <Order />
                   </ProtectedRoute>
                 } />
                 

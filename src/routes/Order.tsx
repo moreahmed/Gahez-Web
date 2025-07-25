@@ -1,0 +1,306 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import IOrder from "../features/order/IOrder";
+import api from "../utils/api";
+import { Icon } from "@iconify/react";
+
+export default function Order(){
+
+    const { orderId } = useParams<{ orderId: string }>();
+    const [order, setOrder] = useState<IOrder | null>(null);
+    const [remainingTime, setRemainingTime] = useState<string | null>(null);
+
+    if (!orderId) {
+        return <div>Error: Order ID is missing.</div>;
+    }
+
+    useEffect(() => {
+        const fetchOrder = async () => {
+            try {
+                const response = await api(`/Order/detailed/${orderId}`);
+                setOrder(response.data);
+            } catch (error) {
+                console.error("Error fetching order:", error);
+            }
+        };
+
+        fetchOrder();
+    }, [orderId]);
+
+    useEffect(() => {
+        if (order == null) return;
+
+        const fetchEstimatedTime = async () => {
+            try {
+                const response = await api(`/Order/branch/${order.branchId}/estimated_time/${orderId}`);
+                const estimatedTime = response.data.estimatedTime;
+                if (estimatedTime) {
+                    const minutes = Math.floor(estimatedTime / 60);
+                    setRemainingTime(`${minutes} min`);
+                }
+            } catch (error) {
+                console.error("Error fetching estimated time:", error);
+            }
+        };
+
+        fetchEstimatedTime();
+    }, [order]);
+
+    return (
+        <div className="min-h-screen bg-bg-secondary p-4 md:p-6">
+            <div className="max-w-4xl mx-auto">
+                
+                {/* Header */}
+                <div className="mb-6 md:mb-8">
+                    <h1 className="text-2xl md:text-3xl font-bold text-color-primary font-heading flex items-center">
+                        Order Details
+                    </h1>
+                    <p className="text-text-secondary text-sm md:text-base mt-1">
+                        Track your order status and details
+                    </p>
+                </div>
+
+                {order ? (
+                    <div className="space-y-6">
+                        
+                        {/* Estimated Time Card - Special Design */}
+                        <div className={`relative rounded-2xl p-6 text-white shadow-xl overflow-hidden ${
+                            order.orderStatus === "Ready" 
+                                ? "bg-gradient-to-r from-green-500 to-green-400" 
+                                : "bg-gradient-to-r from-primary to-primary-light"
+                        }`}>
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                            <div className="absolute bottom-0 left-0 w-24 h-24 bg-white opacity-5 rounded-full -ml-12 -mb-12"></div>
+                            <div className="relative z-10">
+                                <div className="flex items-center mb-2">
+                                    <Icon 
+                                        icon={order.orderStatus === "Ready" ? "mdi:check-circle" : "mdi:clock-time-four-outline"} 
+                                        className={`w-6 h-6 mr-3 ${
+                                            order.orderStatus === "Ready" ? "animate-bounce" : "animate-pulse"
+                                        }`} 
+                                    />
+                                    <h2 className="text-lg font-semibold">
+                                        {order.orderStatus === "Ready" ? "Order Ready!" : "Estimated Preparation Time"}
+                                    </h2>
+                                </div>
+                                <div className="flex items-center">
+                                    {order.orderStatus === "Ready" ? (
+                                        <div className="flex items-center">
+                                            <span className="text-3xl font-bold mr-3">Ready</span>
+                                            <div className="flex items-center text-sm opacity-90">
+                                                <Icon icon="mdi:party-popper" className="w-5 h-5 mr-2 animate-pulse" />
+                                                Pick up your order now!
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <span className="text-3xl font-bold mr-2">
+                                                {remainingTime || "..."}
+                                            </span>
+                                            {remainingTime && (
+                                                <div className="flex items-center text-sm opacity-90">
+                                                    <Icon icon="mdi:timer-sand" className="w-4 h-4 mr-1 animate-spin" style={{animationDuration: '3s'}} />
+                                                    Being prepared
+                                                </div>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Order Status Card */}
+                        <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
+                            <div className="flex items-center justify-between mb-6">
+                                <h2 className="text-xl font-bold text-text-primary flex items-center">
+                                    <Icon icon="mdi:information-outline" className="w-6 h-6 mr-2 text-color-primary" />
+                                    Order Information
+                                </h2>
+                                <div className={`flex items-center px-4 py-2 rounded-full font-medium text-sm ${
+                                    order.orderStatus === "Ready" 
+                                        ? "bg-green-100 text-green-800" 
+                                        : "bg-yellow-100 text-yellow-800"
+                                }`}>
+                                    <Icon 
+                                        icon={order.orderStatus === "Ready" ? "mdi:check-circle" : "mdi:clock-outline"} 
+                                        className="w-4 h-4 mr-2" 
+                                    />
+                                    {order.orderStatus}
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-4">
+                                    <div className="flex items-center">
+                                        <Icon icon="mdi:store" className="w-5 h-5 mr-3 text-color-primary" />
+                                        <div>
+                                            <p className="text-sm text-text-muted">Restaurant</p>
+                                            <p className="font-semibold text-text-primary">{order.restaurantName}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="flex items-center">
+                                        <Icon 
+                                            icon={order.orderType === "Dine In" ? "mdi:silverware-fork-knife" : 
+                                                  order.orderType === "Take Away" ? "mdi:shopping-outline" : 
+                                                  "mdi:truck-delivery-outline"} 
+                                            className="w-5 h-5 mr-3 text-color-primary" 
+                                        />
+                                        <div>
+                                            <p className="text-sm text-text-muted">Order Type</p>
+                                            <p className="font-semibold text-text-primary">{order.orderType}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4">
+                                    <div className="flex items-center">
+                                        <Icon 
+                                            icon={order.paymentMethod === "Cash" ? "mdi:cash" : "mdi:credit-card"} 
+                                            className="w-5 h-5 mr-3 text-color-primary" 
+                                        />
+                                        <div>
+                                            <p className="text-sm text-text-muted">Payment Method</p>
+                                            <p className="font-semibold text-text-primary">{order.paymentMethod}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="flex items-center">
+                                        <Icon icon="mdi:calendar-clock" className="w-5 h-5 mr-3 text-color-primary" />
+                                        <div>
+                                            <p className="text-sm text-text-muted">Order Time</p>
+                                            <p className="font-semibold text-text-primary">
+                                                {new Date(order.orderDate).toLocaleString()}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {order.orderNumber && (
+                                <div className="mt-6 pt-6 border-t border-border-light">
+                                    <div className="flex items-center">
+                                        <Icon icon="mdi:barcode" className="w-5 h-5 mr-3 text-color-primary" />
+                                        <div>
+                                            <p className="text-sm text-text-muted">Order Number</p>
+                                            <p className="font-bold text-lg text-color-primary">#{order.orderNumber}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {order.tableNumber && (
+                                <div className="mt-4">
+                                    <div className="flex items-center">
+                                        <Icon icon="mdi:table-chair" className="w-5 h-5 mr-3 text-color-primary" />
+                                        <div>
+                                            <p className="text-sm text-text-muted">Table Number</p>
+                                            <p className="font-semibold text-text-primary">Table {order.tableNumber}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Order Items Card */}
+                        <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
+                            <h2 className="text-xl font-bold text-text-primary mb-6 flex items-center">
+                                <Icon icon="mdi:food" className="w-6 h-6 mr-2 text-color-primary" />
+                                Order Items
+                                <span className="ml-3 px-3 py-1 bg-color-primary text-white text-sm font-medium rounded-full">
+                                    {order.orderItems.length} {order.orderItems.length === 1 ? 'item' : 'items'}
+                                </span>
+                            </h2>
+                            
+                            <div className="space-y-4">
+                                {order.orderItems.map((item, index) => (
+                                    <div 
+                                        key={item.item.id} 
+                                        className="flex items-center justify-between p-4 bg-bg-secondary rounded-lg hover:shadow-md transition-shadow duration-200"
+                                        style={{animationDelay: `${index * 0.1}s`}}
+                                    >
+                                        <div className="flex items-center">
+                                            <div className="w-12 h-12 bg-color-primary bg-opacity-10 rounded-full flex items-center justify-center mr-4">
+                                                <Icon icon="mdi:food-variant" className="w-6 h-6 text-color-primary" />
+                                            </div>
+                                            <div>
+                                                <h3 className="font-semibold text-text-primary">{item.item.name}</h3>
+                                                <p className="text-sm text-text-muted">
+                                                    ${item.item.price.toFixed(2)} each
+                                                </p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div className="text-right">
+                                            <div className="flex items-center">
+                                                <span className="text-sm text-text-muted mr-2">Qty:</span>
+                                                <span className="font-bold text-color-primary text-lg">{item.quantity}</span>
+                                            </div>
+                                            <p className="font-semibold text-text-primary">
+                                                ${(item.item.price * item.quantity).toFixed(2)}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Order Total */}
+                            <div className="mt-6 pt-6 border-t border-border-light">
+                                <div className="flex justify-between items-center">
+                                    <div className="flex items-center">
+                                        <Icon icon="mdi:calculator" className="w-5 h-5 mr-2 text-color-primary" />
+                                        <span className="text-lg font-semibold text-text-primary">Total Amount</span>
+                                    </div>
+                                    <span className="text-2xl font-bold text-color-primary">
+                                        ${order.orderItems.reduce((total, item) => total + (item.item.price * item.quantity), 0).toFixed(2)}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Payment Status Card */}
+                        <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
+                            <h2 className="text-xl font-bold text-text-primary mb-4 flex items-center">
+                                <Icon icon="mdi:credit-card-outline" className="w-6 h-6 mr-2 text-color-primary" />
+                                Payment Status
+                            </h2>
+                            
+                            <div className={`flex items-center p-4 rounded-lg ${
+                                order.isPaid 
+                                    ? "bg-green-50 border border-green-200" 
+                                    : "bg-yellow-50 border border-yellow-200"
+                            }`}>
+                                <Icon 
+                                    icon={order.isPaid ? "mdi:check-circle" : "mdi:clock-outline"} 
+                                    className={`w-8 h-8 mr-4 ${
+                                        order.isPaid ? "text-green-500" : "text-yellow-500"
+                                    }`} 
+                                />
+                                <div>
+                                    <p className={`font-semibold ${
+                                        order.isPaid ? "text-green-700" : "text-yellow-700"
+                                    }`}>
+                                        {order.isPaid ? "Payment Complete" : "Payment Pending"}
+                                    </p>
+                                    <p className="text-sm text-text-muted">
+                                        {order.isPaid 
+                                            ? "Your payment has been processed successfully" 
+                                            : "Payment will be processed upon order completion"
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="text-center py-16">
+                        <div className="animate-spin w-16 h-16 border-4 border-color-primary border-t-transparent rounded-full mx-auto mb-6"></div>
+                        <Icon icon="mdi:food-outline" className="w-24 h-24 text-text-muted mx-auto mb-4 opacity-50" />
+                        <p className="text-xl text-text-secondary mb-2">Loading order details...</p>
+                        <p className="text-text-muted">Please wait while we fetch your order information</p>
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+}
