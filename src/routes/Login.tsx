@@ -1,3 +1,4 @@
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
 import GoogleLoginButton from '../features/auth/GoogleLoginButton';
 import api from '../utils/api';
@@ -5,6 +6,10 @@ import api from '../utils/api';
 const Login: React.FC = () => {
 
   const {login} = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const from = location.state?.from?.pathname || '/';
 
   const handleGoogleLogin = async (idToken: string) => {
     try {
@@ -13,7 +18,14 @@ const Login: React.FC = () => {
       });
 
       if (res.status === 200) {
-        login(res.data, res.data.token);
+
+        const user = {
+          id: res.data.userId,
+          email: res.data.email,
+        }
+
+        login(user, res.data.token);
+        navigate(from, { replace: true });
       }
 
     } catch (error) {

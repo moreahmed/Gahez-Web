@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useCart } from "../features/cart/CartContext";
 
 export default function Cart(){
@@ -103,7 +103,9 @@ export default function Cart(){
                             </div>
 
                             <button className="w-full mt-6 bg-color-primary bg-primary text-white py-3 md:py-4 rounded-lg font-semibold text-base md:text-lg hover:bg-color-primary-light transition-all duration-200 shadow-lg">
-                                Proceed to Checkout
+                                <Link to={`/checkout/${branchId}`} className="flex items-center justify-center">
+                                    Proceed to Checkout
+                                </Link>
                             </button>
                         </div>
                     </div>

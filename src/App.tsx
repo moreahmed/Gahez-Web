@@ -8,6 +8,7 @@ import Item from './routes/Item'
 import { BranchProvider } from './features/restaurant/BranchContext'
 import { CartProvider } from './features/cart/CartContext'
 import Cart from './routes/Cart'
+import Checkout from './routes/Checkout'
 
 function App() {
 
@@ -37,6 +38,12 @@ function App() {
 
                 <Route path="/cart/:branchId" element={
                   <Cart />
+                } />
+
+                <Route path="/checkout/:branchId" element={
+                  <ProtectedRoute>
+                    <Checkout />
+                  </ProtectedRoute>
                 } />
                 
               </Route>

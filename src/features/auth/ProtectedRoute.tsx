@@ -6,7 +6,7 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
     const { isAuthenticated } = useAuth();
 
     if (!isAuthenticated) {
-        return <Navigate to="/login" />;
+        return <Navigate to='/login' state={{ from: location.pathname }} replace />;
     }
 
     return <>{children}</>;

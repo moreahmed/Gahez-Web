@@ -9,11 +9,14 @@ const BranchContext = createContext<BranchContextType | undefined>(undefined);
 
 export const BranchProvider = ({ children }: { children: React.ReactNode }) => {
 
-    const [selectedBranchId, setSelectedBranchId] = useState<string | undefined>(undefined);
+    const [selectedBranchId, setSelectedBranchId] = useState<string | undefined>(localStorage.getItem('selectedBranchId') || undefined);
 
     const value = {
         selectedBranchId,
-        setSelectedBranchId: (branchId: string) => setSelectedBranchId(branchId),
+        setSelectedBranchId: (branchId: string) => {
+            setSelectedBranchId(branchId);
+            localStorage.setItem('selectedBranchId', branchId);
+        },
     };
     
     return (
