@@ -4,11 +4,17 @@ import IMenuItem from "../../interfaces/IMenuItem";
 import api from "../../utils/api";
 import FileService from "../../services/fileService";
 import { Icon } from "@iconify/react";
+import { useCart } from "../cart/CartContext";
+import { useBranch } from "../restaurant/BranchContext";
+import CartItem from "../../interfaces/ICartItem";
 
 export default function ItemPreview(){
     
     const { itemId } = useParams<{ itemId: string }>();
     const [item, setItem] = useState<IMenuItem | null>(null);
+    const [itemInCart, setItemInCart] = useState<boolean>(false);
+    const { selectedBranchId } = useBranch();
+    const { carts, addToCart, updateCartItemQuantity, lookForItem } = useCart();
 
     useEffect(() => {
         const fetchItem = async () => {
@@ -25,7 +31,35 @@ export default function ItemPreview(){
         };
 
         fetchItem();
+        if (selectedBranchId && itemId) {
+            const cartItem = lookForItem(selectedBranchId, itemId);
+            setItemInCart(!!cartItem);
+        }
+        
     }, [itemId]);
+
+    const handleAddToCart = () => {
+        if (item && selectedBranchId) {
+            const cartItem = new CartItem(item.id, item, "", 1);
+            addToCart(selectedBranchId, cartItem);
+            setItemInCart(true);
+            
+        }
+        else {
+            console.error("Item or selected branch ID is not available");
+        }
+    }
+
+    const handleChangeQuantity = (increase: number) => {
+        if (item && selectedBranchId) {
+            const currentQuantity = carts[selectedBranchId]?.lookForItem(item.id)?.quantity || 0;
+            updateCartItemQuantity(selectedBranchId, item.id, currentQuantity + increase);
+
+            if (currentQuantity + increase <= 0) {
+                setItemInCart(false);
+            }
+        }
+    }
 
     return (
 
@@ -35,7 +69,7 @@ export default function ItemPreview(){
                     <h2 className="text-2xl font-bold mb-4 text-color-primary font-heading">{item.name}</h2>
                     <img src={item.image} alt={item.name} className="w-full h-64 object-cover rounded-lg mb-4" />
                     <p className="text-text-secondary mb-4">{item.description}</p>
-                    <p className="text-lg font-semibold text-color-primary">Price: ${item.price.toFixed(2)}</p>
+                    <p className="text-lg font-semibold text-color-primary">Price:{item.price.toFixed(2)} L.E</p>
                     <p className="text-sm text-text-secondary mt-2">Category: {item.category}</p>
                     <p className="text-sm text-text-secondary mt-2">Preparation Time: {item.preparationTime} minutes</p>
                 </div>
@@ -45,10 +79,22 @@ export default function ItemPreview(){
                 </div>
             )}
 
-            <button className="bg-primary w-full mt-4 px-4 py-2 bg-color-primary text-text-white rounded-sm flex items-center justify-center hover:bg-color-primary-hover transition-all duration-200 gap-2">
-                <p >Add to Cart</p>
-                <Icon icon="mynaui:cart-solid"/>
-            </button>
+            <div className="bg-primary w-full mt-4 bg-color-primary text-text-white rounded-sm overflow-hidden">
+
+                { itemInCart ? (
+                    <div className="flex items-center justify-between px-6 py-3">
+                        {/* Change quantity */}
+                        <button onClick={() => handleChangeQuantity(-1)}>-</button>
+                        <p className="text-text-white">In Cart {carts[selectedBranchId!]?.lookForItem(itemId!)?.quantity || 0}</p>
+                        <button onClick={() => handleChangeQuantity(1)}>+</button>
+                    </div>
+                ) : (
+                    <button onClick={handleAddToCart} className="flex items-center justify-center gap-2 hover:bg-primary-light transition-all duration-200 w-full h-full px-4 py-3 cursor-pointer">
+                        <p >Add to Cart</p>
+                        <Icon icon="mynaui:cart-solid"/>
+                    </button>
+                )}
+            </div>
         </div>
 
     )
