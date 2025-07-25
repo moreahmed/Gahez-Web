@@ -1,5 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
-import { setAuthToken } from "../../utils/api";
+import api, { setAuthToken } from "../../utils/api";
+import { getToken } from "firebase/messaging";
+import { messaging } from "../../config/firebase/firebaseConfig";
 
 interface User {
   id: string;
@@ -49,6 +51,32 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setToken(authToken);
         setIsAuthenticated(true);
         setAuthToken(authToken);
+
+        Notification.requestPermission().then(async (permission) => {
+            if (permission === 'granted') {
+                console.log('Notification permission granted.');
+                console.log(import.meta.env.VITE_FIREBASE_VAPID_KEY);
+
+                const token = await getToken(messaging, { 
+                    vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
+                    serviceWorkerRegistration: await navigator.serviceWorker.ready
+                });
+
+                if (token) {
+                    const res = await api.post('/Customer/firebase-token', { token, userId: userData.id });
+                    if (res.status === 200) {
+                        console.log('Firebase token updated successfully');
+                    } else {
+                        console.error('Failed to get Firebase token.');
+                    }
+                }
+            } else {
+                console.error('Notification permission denied.');
+            }
+            }).catch((error) => {
+                console.error('Error requesting notification permission:', error);
+            }
+        );
     }
 
     const updateUser = (userData: Partial<User>) => {
