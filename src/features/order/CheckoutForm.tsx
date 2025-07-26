@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useParams } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import api, { setAuthToken } from "../../utils/api";
 import IBranchInfo from "../../interfaces/IBranchInfo";
 import { useCart } from "../cart/CartContext";
@@ -26,7 +26,7 @@ export default function CheckoutForm() {
     const [tables, setTables] = useState<number>(0);
     const { carts } = useCart();
     const { user, token } = useAuth();
-
+    const navigate = useNavigate();
 
     useEffect(()=> {
         if (!branchId) {
@@ -48,7 +48,7 @@ export default function CheckoutForm() {
 
         fetchBranchInfo();
 
-    }, [branchId])
+    }, [branchId]);
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -78,13 +78,12 @@ export default function CheckoutForm() {
             tables > 0 ? tables : undefined
         );
 
-        console.log("Placing order with details:", Object.assign({}, orderPlacement));
-
         try {
             setAuthToken(token!);
             const response = await api.post("/Order", Object.assign({}, orderPlacement));
             if (response.status === 201) {
                 console.log("Order placed successfully:", response.data);
+                navigate(`/order/confirmation/${response.data.orderId}`, { replace: true });
             }
         } catch (error) {
             console.error("Error placing order:", error);
