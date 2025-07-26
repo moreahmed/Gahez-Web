@@ -1,5 +1,4 @@
 import CartItem from "../../interfaces/ICartItem";
-import IMenuItem from "../../interfaces/IMenuItem";
 
 export default interface IOrder {
     orderId: string;
@@ -11,7 +10,7 @@ export default interface IOrder {
     paymentMethod: string;
     orderDate: string;
     orderStatus: string;
-    paymentRedirectUrl?: string;
+    redirectUrl?: string;
     branchId: string;
     isPaid: boolean;
     orderNumber?: string;

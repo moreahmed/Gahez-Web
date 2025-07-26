@@ -5,6 +5,7 @@ import IBranchInfo from "../../interfaces/IBranchInfo";
 import { useCart } from "../cart/CartContext";
 import OrderPlacement from "./OrderPlacement";
 import { useAuth } from "../auth/AuthContext";
+import IOrder from "./IOrder";
 
 enum OrderType {
     DineIn = 0,
@@ -24,7 +25,7 @@ export default function CheckoutForm() {
 
     const {branchId} = useParams<{ branchId: string }>();
     const [tables, setTables] = useState<number>(0);
-    const { carts } = useCart();
+    const { carts, clearCart } = useCart();
     const { user, token } = useAuth();
     const navigate = useNavigate();
 
@@ -83,7 +84,16 @@ export default function CheckoutForm() {
             const response = await api.post("/Order", Object.assign({}, orderPlacement));
             if (response.status === 201) {
                 console.log("Order placed successfully:", response.data);
-                navigate(`/order/confirmation/${response.data.orderId}`, { replace: true });
+
+                const order = response.data as IOrder;
+
+                if (formProps.paymentMethod.value !== "cash" && order.redirectUrl) {
+                    window.location.href = order.redirectUrl;
+                } else{
+                    navigate(`/orders/${order.orderId}`, { replace: true });
+                }
+
+                clearCart(branchId);
             }
         } catch (error) {
             console.error("Error placing order:", error);
