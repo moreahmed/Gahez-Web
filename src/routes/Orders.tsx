@@ -37,7 +37,7 @@ function OrderCard({ order }: { order: IOrder }) {
                             <Icon icon="mdi:store" className="w-5 h-5 mr-2 text-color-primary" />
                             {order.restaurantName}
                         </h3>
-                        {order.orderNumber && (
+                        {order.orderNumber != null && (
                             <p className="text-sm text-text-muted">Order #{order.orderNumber}</p>
                         )}
                     </div>

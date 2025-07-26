@@ -9,6 +9,7 @@ export default function Order(){
     const { orderId } = useParams<{ orderId: string }>();
     const [order, setOrder] = useState<IOrder | null>(null);
     const [remainingTime, setRemainingTime] = useState<string | null>(null);
+    const [isOverTime, setIsOverTime] = useState(false);
 
     if (!orderId) {
         return <div>Error: Order ID is missing.</div>;
@@ -34,9 +35,14 @@ export default function Order(){
             try {
                 const response = await api(`/Order/branch/${order.branchId}/estimated_time/${orderId}`);
                 const estimatedTime = response.data.estimatedTime;
-                if (estimatedTime) {
-                    const minutes = Math.floor(estimatedTime / 60);
-                    setRemainingTime(`${minutes} min`);
+                if (estimatedTime !== null) {
+                    if (estimatedTime < 0) {
+                        setIsOverTime(true);
+                    } else {
+                        setIsOverTime(false);
+                    }
+                    
+                    setRemainingTime(`${estimatedTime} min`);
                 }
             } catch (error) {
                 console.error("Error fetching estimated time:", error);
@@ -67,6 +73,8 @@ export default function Order(){
                         <div className={`relative rounded-2xl p-6 text-white shadow-xl overflow-hidden ${
                             order.orderStatus === "Ready" 
                                 ? "bg-gradient-to-r from-green-500 to-green-400" 
+                                : isOverTime
+                                ? "bg-gradient-to-r from-red-500 to-red-400"
                                 : "bg-gradient-to-r from-primary to-primary-light"
                         }`}>
                             <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
@@ -74,13 +82,16 @@ export default function Order(){
                             <div className="relative z-10">
                                 <div className="flex items-center mb-2">
                                     <Icon 
-                                        icon={order.orderStatus === "Ready" ? "mdi:check-circle" : "mdi:clock-time-four-outline"} 
+                                        icon={order.orderStatus === "Ready" ? "mdi:check-circle" : 
+                                              isOverTime ? "mdi:alert-circle" : "mdi:clock-time-four-outline"} 
                                         className={`w-6 h-6 mr-3 ${
-                                            order.orderStatus === "Ready" ? "animate-bounce" : "animate-pulse"
+                                            order.orderStatus === "Ready" ? "animate-bounce" : 
+                                            isOverTime ? "animate-pulse" : "animate-pulse"
                                         }`} 
                                     />
                                     <h2 className="text-lg font-semibold">
-                                        {order.orderStatus === "Ready" ? "Order Ready!" : "Estimated Preparation Time"}
+                                        {order.orderStatus === "Ready" ? "Order Ready!" : 
+                                         isOverTime ? "Over Estimated Time" : "Estimated Preparation Time"}
                                     </h2>
                                 </div>
                                 <div className="flex items-center">
@@ -90,6 +101,14 @@ export default function Order(){
                                             <div className="flex items-center text-sm opacity-90">
                                                 <Icon icon="mdi:party-popper" className="w-5 h-5 mr-2 animate-pulse" />
                                                 Pick up your order now!
+                                            </div>
+                                        </div>
+                                    ) : isOverTime ? (
+                                        <div className="flex items-center">
+                                            <span className="text-3xl font-bold mr-3">{remainingTime}</span>
+                                            <div className="flex items-center text-sm opacity-90">
+                                                <Icon icon="mdi:clock-alert" className="w-5 h-5 mr-2 animate-pulse" />
+                                                Still being prepared
                                             </div>
                                         </div>
                                     ) : (
@@ -177,7 +196,7 @@ export default function Order(){
                                 </div>
                             </div>
 
-                            {order.orderNumber && (
+                            {order.orderNumber != null && (
                                 <div className="mt-6 pt-6 border-t border-border-light">
                                     <div className="flex items-center">
                                         <Icon icon="mdi:barcode" className="w-5 h-5 mr-3 text-color-primary" />

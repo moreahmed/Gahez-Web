@@ -39,11 +39,10 @@ export default function ItemPreview(){
     }, [itemId]);
 
     const handleAddToCart = () => {
-        if (item && selectedBranchId) {
+        if (item && selectedBranchId && !itemInCart) {
             const cartItem = new CartItem(item.id, item, "", 1);
             addToCart(selectedBranchId, cartItem);
             setItemInCart(true);
-            
         }
         else {
             console.error("Item or selected branch ID is not available");
