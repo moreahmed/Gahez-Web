@@ -11,6 +11,7 @@ import Cart from './routes/Cart'
 import Checkout from './routes/Checkout'
 import Orders from './routes/Orders'
 import Order from './routes/Order'
+import DeliverConfirmation from './features/order/DeliverConfirmation'
 
 function App() {
 
@@ -57,6 +58,12 @@ function App() {
                 <Route path='/orders/:orderId' element={
                   <ProtectedRoute>
                     <Order />
+                  </ProtectedRoute>
+                } />
+
+                <Route path='/order/confirm-delivery/:orderId' element={
+                  <ProtectedRoute>
+                    <DeliverConfirmation />
                   </ProtectedRoute>
                 } />
                 

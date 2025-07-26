@@ -9,13 +9,13 @@ interface User {
 }
 
 export interface AuthContextType {
-  isAuthenticated: boolean;
-  user: User | null;
-  token: string | null;
-  login: (userData: User, token: string) => void;
-  updateUser: (userData: Partial<User>) => void;
-  updateToken: (token: string) => void;
-  logout: () => void;
+    isAuthenticated: boolean;
+    user: User | null;
+    token: string | null;
+    login: (userData: User, token: string) => void;
+    updateUser: (userData: Partial<User>) => void;
+    updateToken: (token: string) => void;
+    logout: () => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
