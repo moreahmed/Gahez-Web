@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
-import Map from "../components/Map";
 import CheckoutForm from "../features/order/CheckoutForm";
 
 export default function Checkout() {
