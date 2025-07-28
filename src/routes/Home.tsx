@@ -2,15 +2,27 @@ import { Link } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { useState, useEffect } from "react";
 import { useAuth } from "../features/auth/AuthContext";
+import { useCart } from "../features/cart/CartContext";
 import IOrder from "../features/order/IOrder";
+import IBranch from "../features/branch/IBranch";
 import api, { setAuthToken } from "../utils/api";
 
 export default function Home(){
     const { user, token, isAuthenticated } = useAuth();
+    const { carts } = useCart();
     const [activeOrders, setActiveOrders] = useState<IOrder[]>([]);
     const [recentOrders, setRecentOrders] = useState<IOrder[]>([]);
+    const [branches, setBranches] = useState<IBranch[]>([]);
     const [loading, setLoading] = useState(true);
+    const [branchesLoading, setBranchesLoading] = useState(false);
     const [activeTab, setActiveTab] = useState<'orders' | 'branches' | 'profile'>('orders');
+
+    // Calculate total cart items across all branches
+    const getTotalCartItems = () => {
+        return Object.values(carts).reduce((total, branchCart) => {
+            return total + branchCart.cartItems.reduce((branchTotal, item) => branchTotal + item.quantity, 0);
+        }, 0);
+    };
 
     useEffect(() => {
         if (isAuthenticated && user && token) {
@@ -19,6 +31,12 @@ export default function Home(){
             setLoading(false);
         }
     }, [isAuthenticated, user, token]);
+
+    useEffect(() => {
+        if (activeTab === 'branches' && branches.length === 0) {
+            fetchBranches();
+        }
+    }, [activeTab]);
 
     const fetchUserOrders = async () => {
         try {
@@ -40,6 +58,21 @@ export default function Home(){
             console.error("Error fetching orders:", error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchBranches = async () => {
+        try {
+            setBranchesLoading(true);
+            const response = await api.get('/Branch/all');
+            if (response.status === 200) {
+                const branchesData = response.data as IBranch[];
+                setBranches(branchesData);
+            }
+        } catch (error) {
+            console.error("Error fetching branches:", error);
+        } finally {
+            setBranchesLoading(false);
         }
     };
 
@@ -128,17 +161,6 @@ export default function Home(){
                                 <p className="text-xs text-text-muted">Welcome back, {user?.email.split('@')[0]}</p>
                             </div>
                         </div>
-                        
-                        {/* Quick Actions */}
-                        <div className="hidden md:flex items-center space-x-4">
-                            <Link 
-                                to="/branches" 
-                                className="flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition-colors duration-200"
-                            >
-                                <Icon icon="mdi:store" className="w-4 h-4 mr-2" />
-                                Order Food
-                            </Link>
-                        </div>
                     </div>
                 </div>
             </header>
@@ -153,6 +175,30 @@ export default function Home(){
                     <p className="text-text-secondary">
                         Here's what's happening with your food orders
                     </p>
+                </div>
+
+                {/* Quick Actions */}
+                <div className="flex flex-col sm:flex-row items-center gap-4 mb-8">
+                    <Link 
+                        to="/cart-overview" 
+                        className="relative flex items-center justify-center px-6 py-3 bg-bg-card border-2 border-border-light text-text-primary rounded-lg hover:bg-primary hover:text-white hover:border-primary transition-all duration-200 w-full sm:w-auto"
+                        title="View Cart"
+                    >
+                        <Icon icon="mdi:cart" className="w-5 h-5 mr-2" />
+                        View Cart
+                        {getTotalCartItems() > 0 && (
+                            <span className="absolute -top-2 -right-2 bg-primary text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold">
+                                {getTotalCartItems()}
+                            </span>
+                        )}
+                    </Link>
+                    {/* <Link 
+                        to="/branches" 
+                        className="flex items-center justify-center px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-light transition-colors duration-200 w-full sm:w-auto"
+                    >
+                        <Icon icon="mdi:store" className="w-5 h-5 mr-2" />
+                        Order Food
+                    </Link> */}
                 </div>
 
                 {/* Active Orders Alert */}
@@ -300,17 +346,33 @@ export default function Home(){
                     )}
 
                     {activeTab === 'branches' && (
-                        <div className="text-center py-12">
-                            <Icon icon="mdi:store" className="w-24 h-24 text-color-primary mx-auto mb-6" />
-                            <h2 className="text-2xl font-bold text-text-primary mb-4">Explore Restaurants</h2>
-                            <p className="text-text-secondary mb-6">Discover amazing restaurants and delicious food near you</p>
-                            <Link 
-                                to="/branches" 
-                                className="inline-flex items-center px-8 py-4 bg-color-primary text-white font-semibold rounded-xl hover:bg-primary-light transition-colors duration-200"
-                            >
-                                <Icon icon="mdi:compass" className="w-5 h-5 mr-2" />
-                                Browse Restaurants
-                            </Link>
+                        <div className="space-y-6">
+                            {branchesLoading ? (
+                                <div className="text-center py-12">
+                                    <div className="animate-spin w-16 h-16 border-4 border-color-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+                                    <p className="text-text-secondary">Loading restaurants...</p>
+                                </div>
+                            ) : branches.length === 0 ? (
+                                <div className="text-center py-12">
+                                    <Icon icon="mdi:store-off" className="w-24 h-24 text-text-muted mx-auto mb-6" />
+                                    <h2 className="text-2xl font-bold text-text-primary mb-4">No Restaurants Available</h2>
+                                    <p className="text-text-secondary mb-6">There are currently no restaurants available in your area</p>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="flex items-center justify-between mb-6">
+                                        <h2 className="text-xl font-bold text-text-primary flex items-center">
+                                            <Icon icon="mdi:store" className="w-6 h-6 mr-2 text-color-primary" />
+                                            Available Restaurants ({branches.length})
+                                        </h2>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                        {branches.map((branch) => (
+                                            <BranchCard key={branch.branchId} branch={branch} />
+                                        ))}
+                                    </div>
+                                </>
+                            )}
                         </div>
                     )}
 
@@ -410,6 +472,70 @@ function OrderCard({ order, showStatus }: { order: IOrder; showStatus: boolean }
                     <div className="flex items-center text-text-secondary">
                         <Icon icon={order.orderType === "Dine In" ? "mdi:silverware-fork-knife" : order.orderType === "Takeaway" ? "mdi:shopping-outline" : "mdi:truck-delivery-outline"} className="w-4 h-4 mr-2" />
                         {order.orderType}
+                    </div>
+                </div>
+            </div>
+        </Link>
+    );
+}
+
+// Branch Card Component for Restaurants Tab
+function BranchCard({ branch }: { branch: IBranch }) {
+    return (
+        <Link to={`/branch/${branch.branchId}`} className="block">
+            <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6 hover:shadow-shadow-lg transition-shadow duration-200">
+                
+                {/* Branch Header */}
+                <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-center flex-1">
+                        {branch.logoUrl ? (
+                            <img 
+                                src={branch.logoUrl} 
+                                alt={`${branch.restaurantName} Logo`}
+                                className="w-12 h-12 rounded-lg object-cover mr-3 flex-shrink-0"
+                                onError={(e) => {
+                                    const target = e.target as HTMLImageElement;
+                                    target.style.display = 'none';
+                                    target.nextElementSibling!.classList.remove('hidden');
+                                }}
+                            />
+                        ) : null}
+                        <div className={`w-12 h-12 bg-color-primary bg-opacity-10 rounded-lg flex items-center justify-center mr-3 flex-shrink-0 ${branch.logoUrl ? 'hidden' : ''}`}>
+                            <Icon icon="mdi:store" className="w-6 h-6 text-color-primary" />
+                        </div>
+                        <div className="min-w-0">
+                            <h3 className="text-lg font-bold text-text-primary truncate">
+                                {branch.restaurantName}
+                            </h3>
+                            <div className="flex items-center mt-1">
+                                <div className={`w-2 h-2 rounded-full mr-2 ${branch.isOpen ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                                <span className={`text-sm font-medium ${branch.isOpen ? 'text-green-600' : 'text-red-600'}`}>
+                                    {branch.isOpen ? 'Open' : 'Closed'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Branch Info */}
+                <div className="space-y-2 text-sm">
+                    <div className="flex items-start text-text-secondary">
+                        <Icon icon="mdi:map-marker" className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
+                        <span className="line-clamp-2">{branch.branchAddress}</span>
+                    </div>
+                    <div className="flex items-center text-text-secondary">
+                        <Icon icon="mdi:phone" className="w-4 h-4 mr-2 flex-shrink-0" />
+                        <span>{branch.branchPhoneNumber}</span>
+                    </div>
+                </div>
+
+                {/* Action Button */}
+                <div className="mt-4 pt-4 border-t border-border-light">
+                    <div className="flex items-center justify-between">
+                        <span className="text-sm text-text-secondary">
+                            Tap to view menu
+                        </span>
+                        <Icon icon="mdi:arrow-right" className="w-5 h-5 text-color-primary" />
                     </div>
                 </div>
             </div>

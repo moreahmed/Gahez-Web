@@ -4,6 +4,7 @@ import IOrder from "../features/order/IOrder";
 import api, { setAuthToken } from "../utils/api";
 import { Icon } from "@iconify/react";
 import { Link } from "react-router-dom";
+import HomeNavigationButton from "../components/HomeNavigationButton";
 
 function OrderCard({ order }: { order: IOrder }) {
     const getStatusConfig = () => {
@@ -111,6 +112,9 @@ export default function Orders() {
 
     return (
         <div className="min-h-screen bg-bg-secondary p-4 md:p-6">
+
+            <HomeNavigationButton pos={{xi: 15, y: 15}} />
+
             <div className="max-w-6xl mx-auto">
 
                 <div className="mb-6 md:mb-8">

@@ -8,6 +8,7 @@ import Item from './routes/Item'
 import { BranchProvider } from './features/restaurant/BranchContext'
 import { CartProvider } from './features/cart/CartContext'
 import Cart from './routes/Cart'
+import CartOverview from './routes/CartOverview'
 import Checkout from './routes/Checkout'
 import Orders from './routes/Orders'
 import Order from './routes/Order'
@@ -29,6 +30,10 @@ function App() {
                 } />
 
               <Route path="/login" element={<Login />} />
+
+              <Route path="/cart-overview" element={
+                <CartOverview />
+              } />
 
               <Route element={<BranchProvider><Outlet /></BranchProvider>}>
 

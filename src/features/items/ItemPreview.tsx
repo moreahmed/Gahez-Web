@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import IMenuItem from "../../interfaces/IMenuItem";
 import api from "../../utils/api";
 import FileService from "../../services/fileService";
@@ -64,9 +64,15 @@ export default function ItemPreview(){
     return (
 
         <div className=" p-6 ">
+
+            {/* Cart Button */}
+            <Link to={`/cart/${selectedBranchId}`} className="absolute top-6 right-6 bg-primary text-text-white rounded-full p-2 shadow-lg hover:bg-primary-light transition-colors duration-200">
+                <Icon icon="mynaui:cart-solid" className="text-xl" />
+            </Link>
+
             {item ? (
                 <div >
-                    <h2 className="text-2xl font-bold mb-4 text-color-primary font-heading">{item.name}</h2>
+                    <h2 className="text-2xl font-bold mb-6 text-color-primary font-heading">{item.name}</h2>
                     <img src={item.image} alt={item.name} className="w-full h-64 object-cover rounded-lg mb-4" />
                     <p className="text-text-secondary mb-4">{item.description}</p>
                     <p className="text-lg font-semibold text-color-primary">Price:{item.price.toFixed(2)} L.E</p>
