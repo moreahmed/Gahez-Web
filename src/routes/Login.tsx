@@ -2,17 +2,20 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
 import GoogleLoginButton from '../features/auth/GoogleLoginButton';
 import api from '../utils/api';
+import { useState } from 'react';
 
 const Login: React.FC = () => {
 
   const {login} = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  const from = location.state?.from?.pathname || '/';
-  console.log("Redirecting to:", from);
 
   const handleGoogleLogin = async (idToken: string) => {
+    if (isLoggingIn) return;
+    setIsLoggingIn(true);
+
     try {
       const res = await api.post('/customer', {
         idToken,
@@ -25,12 +28,17 @@ const Login: React.FC = () => {
           email: res.data.email,
         }
 
+        const from = location.state?.from || '/';
+
         login(user, res.data.token);
         navigate(from, { replace: true });
       }
 
     } catch (error) {
       console.error('Login failed:', error);
+    }
+    finally {
+      setIsLoggingIn(false);
     }
   };
 
