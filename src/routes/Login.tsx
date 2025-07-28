@@ -10,6 +10,7 @@ const Login: React.FC = () => {
   const location = useLocation();
 
   const from = location.state?.from?.pathname || '/';
+  console.log("Redirecting to:", from);
 
   const handleGoogleLogin = async (idToken: string) => {
     try {

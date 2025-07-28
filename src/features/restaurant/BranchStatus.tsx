@@ -4,6 +4,72 @@ import IBranchInfo from "../../interfaces/IBranchInfo";
 import api from "../../utils/api";
 import IRestaurantProfile from "../../interfaces/IRestaurantProfile";
 import FileService from "../../services/fileService";
+import { Icon } from "@iconify/react";
+
+const getCurrentDayIndex = (): number => {
+    return new Date().getDay();
+};
+
+const timeToMinutes = (timeString: string): number => {
+    const [hours, minutes] = timeString.split(':').map(Number);
+    return hours * 60 + minutes;
+};
+
+const getNextOpeningTime = (branchInfo: IBranchInfo): string | null => {
+    const currentDay = getCurrentDayIndex();
+    const currentTime = new Date();
+    const currentMinutes = currentTime.getHours() * 60 + currentTime.getMinutes();
+    
+    if (branchInfo.workingDays[currentDay]) {
+        const startMinutes = timeToMinutes(branchInfo.startWorkingHour);
+        
+        if (currentMinutes < startMinutes) {
+            const openTime = new Date();
+            openTime.setHours(Math.floor(startMinutes / 60), startMinutes % 60, 0, 0);
+            return openTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+    }
+    
+    for (let i = 1; i <= 7; i++) {
+        const nextDayIndex = (currentDay + i) % 7;
+        if (branchInfo.workingDays[nextDayIndex]) {
+            const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const startMinutes = timeToMinutes(branchInfo.startWorkingHour);
+            const openTime = new Date();
+            openTime.setDate(openTime.getDate() + i);
+            openTime.setHours(Math.floor(startMinutes / 60), startMinutes % 60, 0, 0);
+            
+            if (i === 1) {
+                return `Tomorrow at ${openTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            } else {
+                return `${dayNames[nextDayIndex]} at ${openTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            }
+        }
+    }
+    
+    return null;
+};
+
+const isCurrentlyOpen = (branchInfo: IBranchInfo): boolean => {
+    if (!branchInfo.isOpen) return false;
+    
+    const currentDay = getCurrentDayIndex();
+    const currentTime = new Date();
+    const currentMinutes = currentTime.getHours() * 60 + currentTime.getMinutes();
+    
+    // Check if today is a working day
+    if (!branchInfo.workingDays[currentDay]) return false;
+    
+    const startMinutes = timeToMinutes(branchInfo.startWorkingHour);
+    const endMinutes = timeToMinutes(branchInfo.endWorkingHour);
+    
+    // Handle case where restaurant closes after midnight
+    if (endMinutes < startMinutes) {
+        return currentMinutes >= startMinutes || currentMinutes <= endMinutes;
+    }
+    
+    return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
+};
 
 export default function BranchStatus() {
 
@@ -113,6 +179,31 @@ export default function BranchStatus() {
                                 <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                             </svg>
                             <p className="text-text-secondary">{branchInfo.branchPhoneNumber}</p>
+                        </div>
+
+                        {/* Open Status */}
+                        <div className="mt-4 flex items-center justify-center">
+                            {isCurrentlyOpen(branchInfo) ? (
+                                <div className="flex items-center space-x-2 bg-green-100 text-green-800 px-4 py-2 rounded-full">
+                                    <Icon icon="mdi:clock-check" className="w-5 h-5" />
+                                    <span className="font-medium">Open Now</span>
+                                    <span className="text-sm opacity-80">
+                                        • Closes at {branchInfo.endWorkingHour.slice(0, 5)}
+                                    </span>
+                                </div>
+                            ) : (
+                                <div className="flex flex-col items-center space-y-1">
+                                    <div className="flex items-center space-x-2 bg-red-100 text-red-800 px-4 py-2 rounded-full">
+                                        <Icon icon="mdi:clock-outline" className="w-5 h-5" />
+                                        <span className="font-medium">Closed</span>
+                                    </div>
+                                    {getNextOpeningTime(branchInfo) && (
+                                        <p className="text-sm text-text-secondary">
+                                            Opens {getNextOpeningTime(branchInfo)}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     </div>
 

@@ -1,9 +1,15 @@
 import { Link, useParams } from "react-router-dom";
 import { useCart } from "../features/cart/CartContext";
+import { useEffect, useState } from "react";
+import api from "../utils/api";
+import { Icon } from "@iconify/react";
 
 export default function Cart(){
 
     const { branchId } = useParams<{ branchId: string }>();
+    const [isBranchOpen, setIsBranchOpen] = useState<boolean | null>(null);
+    const [checkingBranchStatus, setCheckingBranchStatus] = useState(true);
+
     if (!branchId) {
         return (
             <div className="min-h-screen bg-bg-secondary flex items-center justify-center p-6">
@@ -18,12 +24,32 @@ export default function Cart(){
         );
     }
 
-    const {carts} = useCart();
+    const {carts, updateCartItemQuantity, removeFromCart} = useCart();
 
     const cartItems = carts[branchId]?.cartItems || [];
 
     const totalAmount = cartItems.reduce((total, item) => total + (item.item.price * item.quantity), 0);
     const totalItems = cartItems.reduce((total, item) => total + item.quantity, 0);
+
+    // Check if branch is open
+    useEffect(() => {
+        const checkBranchStatus = async () => {
+            if (!branchId) return;
+            
+            try {
+                setCheckingBranchStatus(true);
+                const response = await api.get(`/Branch/is-open/${branchId}`);
+                setIsBranchOpen(response.data);
+            } catch (error) {
+                console.error("Error checking branch status:", error);
+                setIsBranchOpen(false); // Default to closed on error
+            } finally {
+                setCheckingBranchStatus(false);
+            }
+        };
+
+        checkBranchStatus();
+    }, [branchId]);
 
     return (
         <div className="min-h-screen bg-bg-secondary p-4 md:p-6">
@@ -63,21 +89,57 @@ export default function Cart(){
                                         </div>
 
                                         <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 text-center sm:text-right">
-                                            <div className="flex items-center justify-center sm:justify-end">
-                                                <span className="text-text-secondary font-medium text-sm">
-                                                    Qty: {item.quantity}
+                                            {/* Quantity Controls */}
+                                            <div className="flex items-center justify-center sm:justify-end space-x-3">
+                                                <button
+                                                    onClick={() => updateCartItemQuantity(branchId, item.itemId, item.quantity - 1)}
+                                                    className="w-8 h-8 rounded-full bg-bg-secondary border-2 border-border-light text-text-secondary flex items-center justify-center hover:border-color-primary hover:text-primary transition-all duration-200"
+                                                >
+                                                    <Icon icon="mdi:minus" className="w-4 h-4" />
+                                                </button>
+                                                <span className="text-text-primary font-semibold text-base min-w-[2rem] text-center px-3 py-1 bg-bg-secondary rounded-lg border border-border-light">
+                                                    {item.quantity}
                                                 </span>
+                                                <button
+                                                    onClick={() => updateCartItemQuantity(branchId, item.itemId, item.quantity + 1)}
+                                                    className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary-light transition-all duration-200 shadow-sm"
+                                                >
+                                                    <Icon icon="mdi:plus" className="w-4 h-4" />
+                                                </button>
                                             </div>
 
-                                            <div className="flex-shrink-0">
-                                                <p className="text-lg font-bold text-color-primary">
-                                                    {(item.item.price * item.quantity).toFixed(2)} L.E
-                                                </p>
+                                            <div className="flex items-center justify-center sm:justify-end gap-3">
+                                                {/* Remove Button */}
+                                                <button
+                                                    onClick={() => removeFromCart(branchId, item.itemId)}
+                                                    className="w-8 h-8 rounded-lg bg-bg-secondary border border-border-light text-text-muted hover:text-error hover:border-error transition-all duration-200 flex items-center justify-center"
+                                                    title="Remove item"
+                                                >
+                                                    <Icon icon="mdi:delete-outline" className="w-4 h-4" />
+                                                </button>
+
+                                                {/* Price */}
+                                                <div className="flex-shrink-0">
+                                                    <p className="text-lg font-bold text-color-primary">
+                                                        {(item.item.price * item.quantity).toFixed(2)} L.E
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 ))}
                             </div>
+                        </div>
+
+                        {/* Add More Items Button */}
+                        <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-4 md:p-6">
+                            <Link 
+                                to={`/branch/${branchId}`}
+                                className="w-full flex items-center justify-center space-x-2 bg-bg-secondary text-text-primary border border-border-light py-3 md:py-4 rounded-lg font-medium text-base md:text-lg hover:bg-color-primary hover:text-white hover:border-color-primary transition-all duration-200"
+                            >
+                                <Icon icon="mdi:plus-circle-outline" className="w-5 h-5" />
+                                <span>Add More Items</span>
+                            </Link>
                         </div>
 
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-4 md:p-6">
@@ -102,11 +164,36 @@ export default function Cart(){
                                 </div>
                             </div>
 
-                            <button className="w-full mt-6 bg-color-primary bg-primary text-white py-3 md:py-4 rounded-lg font-semibold text-base md:text-lg hover:bg-color-primary-light transition-all duration-200 shadow-lg">
-                                <Link to={`/checkout/${branchId}`} className="flex items-center justify-center">
+                            {/* Branch Status Check */}
+                            {checkingBranchStatus ? (
+                                <div className="w-full mt-6 bg-bg-secondary py-3 md:py-4 rounded-lg font-medium text-base md:text-lg text-center flex items-center justify-center border border-border-light">
+                                    <div className="animate-spin w-5 h-5 border-2 border-color-primary border-t-transparent rounded-full mr-3"></div>
+                                    <span className="text-text-secondary">Checking availability...</span>
+                                </div>
+                            ) : isBranchOpen === false ? (
+                                <div className="mt-6 space-y-3">
+                                    <div className="flex items-center justify-center space-x-2 bg-bg-secondary border border-border-light text-text-primary px-4 py-3 rounded-lg">
+                                        <Icon icon="mdi:clock-outline" className="w-5 h-5 text-warning" />
+                                        <span className="font-medium">Branch is currently closed</span>
+                                    </div>
+                                    <button 
+                                        disabled
+                                        className="w-full bg-bg-secondary text-text-muted py-3 md:py-4 rounded-lg font-medium text-base md:text-lg cursor-not-allowed border border-border-light"
+                                    >
+                                        Checkout Unavailable
+                                    </button>
+                                    <p className="text-center text-sm text-text-secondary">
+                                        You can place orders when the branch reopens
+                                    </p>
+                                </div>
+                            ) : (
+                                <Link 
+                                    to={`/checkout/${branchId}`}
+                                    className="w-full mt-6 bg-color-primary bg-primary text-white py-3 md:py-4 rounded-lg font-semibold text-base md:text-lg hover:bg-color-primary-light transition-all duration-200 shadow-lg flex items-center justify-center"
+                                >
                                     Proceed to Checkout
                                 </Link>
-                            </button>
+                            )}
                         </div>
                     </div>
                 ) : (
