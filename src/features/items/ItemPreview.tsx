@@ -47,6 +47,7 @@ export default function ItemPreview(){
         else {
             console.error("Item or selected branch ID is not available");
         }
+
     }
 
     const handleChangeQuantity = (increase: number) => {

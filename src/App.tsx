@@ -12,6 +12,7 @@ import Checkout from './routes/Checkout'
 import Orders from './routes/Orders'
 import Order from './routes/Order'
 import DeliverConfirmation from './features/order/DeliverConfirmation'
+import Home from './routes/Home'
 
 function App() {
 
@@ -24,9 +25,7 @@ function App() {
             <Routes>
               
                 <Route path="/" element={
-                  <ProtectedRoute>
-                    <div>Home Page</div>
-                  </ProtectedRoute>
+                  <Home/>
                 } />
 
               <Route path="/login" element={<Login />} />

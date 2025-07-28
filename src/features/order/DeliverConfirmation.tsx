@@ -14,7 +14,7 @@ export default function DeliverConfirmation() {
     const handleConfirmDelivery = async () => {
         setIsConfirming(true);
         try {
-            const res = await api.post(`/Order/confirm_delivery/${orderId}`);
+            const res = await api.post(`/Order/confirm_deliver/${orderId}`);
             if (res.status === 200) {
                 setConfirmed(true);
                 setTimeout(() => {
@@ -32,7 +32,7 @@ export default function DeliverConfirmation() {
     const handleCancel = async () => {
         setIsCancelling(true);
         try {
-            const res = await api.post(`/Order/cancel_delivery/${orderId}`);
+            const res = await api.post(`/Order/cancel_deliver/${orderId}`);
             if (res.status === 200) {
                 setCancelled(true);
             }

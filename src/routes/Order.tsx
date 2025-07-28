@@ -37,12 +37,12 @@ export default function Order(){
                 const estimatedTime = response.data.estimatedTime;
                 if (estimatedTime !== null) {
                     if (estimatedTime < 0) {
+                        setRemainingTime("Please wait a little");
                         setIsOverTime(true);
                     } else {
+                        setRemainingTime(`${estimatedTime} min`);
                         setIsOverTime(false);
                     }
-                    
-                    setRemainingTime(`${estimatedTime} min`);
                 }
             } catch (error) {
                 console.error("Error fetching estimated time:", error);
@@ -105,7 +105,7 @@ export default function Order(){
                                         </div>
                                     ) : isOverTime ? (
                                         <div className="flex items-center">
-                                            <span className="text-3xl font-bold mr-3">{remainingTime}</span>
+                                            <span className="text-xl font-bold mr-3">{remainingTime}</span>
                                             <div className="flex items-center text-sm opacity-90">
                                                 <Icon icon="mdi:clock-alert" className="w-5 h-5 mr-2 animate-pulse" />
                                                 Still being prepared
