@@ -55,7 +55,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         Notification.requestPermission().then(async (permission) => {
             if (permission === 'granted') {
                 console.log('Notification permission granted.');
-                console.log(import.meta.env.VITE_FIREBASE_VAPID_KEY);
 
                 const token = await getToken(messaging, { 
                     vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
