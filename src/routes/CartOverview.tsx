@@ -18,7 +18,7 @@ export default function CartOverview() {
     const fetchBranchesInfo = async () => {
         try {
             const branchIds = Object.keys(carts);
-            const branchPromises = branchIds.map(async (branchId) => {
+            branchIds.map(async (branchId) => {
                 try {
                     const response = await api.get(`/Branch/info/${branchId}`);
                     setBranchesInfo(prev => ({
