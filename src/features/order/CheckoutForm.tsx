@@ -36,9 +36,10 @@ const LocationVerification = () => {
 interface LocationDistanceProps {
   isTooFar: boolean;
   onFindNearestBranch: () => void;
+  error?: string;
 }
 
-const LocationDistanceCheck = ({ isTooFar, onFindNearestBranch }: LocationDistanceProps) => {
+const LocationDistanceCheck = ({ isTooFar, onFindNearestBranch, error }: LocationDistanceProps) => {
   if (!isTooFar) return null;
 
   return (
@@ -48,7 +49,7 @@ const LocationDistanceCheck = ({ isTooFar, onFindNearestBranch }: LocationDistan
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
         <h3 className="text-lg font-semibold text-gray-800">You're too far from this branch</h3>
-        <p className="text-gray-600">We can't deliver to your current location yet.</p>
+        <p className="text-gray-600">{error}</p>
         <button
           onClick={onFindNearestBranch}
           className="mt-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
@@ -67,6 +68,26 @@ export default function CheckoutForm() {
   const { carts, clearCart } = useCart();
   const { user, token } = useAuth();
   const navigate = useNavigate();
+  
+  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [locationDenied, setLocationDenied] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+
+  const fetchUserLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+          });
+        },
+        () => {
+          setLocationDenied(true);
+        }
+      );
+    }
+  };
 
   useEffect(() => {
     if (!branchId) {
@@ -80,17 +101,40 @@ export default function CheckoutForm() {
         if (!response.data) {
           throw new Error("Branch info not found");
         }
+        
         setTables(response.data.totalTables);
         
-        // Mock distance check - replace ig?
-        const mockCustomerDistance = 25;
-        setIsTooFar(mockCustomerDistance > 15);
       } catch (error) {
         console.error("Error fetching branch info:", error);
       }
     };
 
+    const fetchLocationValidation = async () => {
+      if (!userLocation) return;
+      
+      try {
+        const res = await api.get(`/Order/check-order-placement-validation/${branchId}?lat=${userLocation.lat}&lng=${userLocation.lng}`);
+
+        if (res.status === 200) {
+          setIsTooFar(false);
+          setLocationError(null);
+          console.log("Location validation successful:", res.data);
+        } else {
+          console.error("Location validation failed with status:", res.status);
+          setLocationError(res.data);
+          setIsTooFar(true);
+        }
+      }
+      catch (error) {
+        console.error("Error validating location:", error);
+        setIsTooFar(true);
+      }
+    }
+
     fetchBranchInfo();
+    fetchUserLocation();
+    fetchLocationValidation();
+
   }, [branchId]);
 
   const handleFindNearestBranch = () => {
@@ -150,14 +194,22 @@ export default function CheckoutForm() {
     }
   };
 
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Location Components */}
-      <LocationVerification />
+  if (locationDenied) {
+    return <LocationVerification />;
+  }
+
+  if (isTooFar) {
+    return (
       <LocationDistanceCheck 
         isTooFar={isTooFar} 
         onFindNearestBranch={handleFindNearestBranch} 
+        error={locationError || "We can't deliver to your current location yet."}
       />
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
 
       {/* Order Type Section */}
       <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
