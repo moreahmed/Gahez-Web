@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react"
-import { useNavigate, useParams } from "react-router-dom"
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import api, { setAuthToken } from "../../utils/api";
 import IBranchInfo from "../../interfaces/IBranchInfo";
 import { useCart } from "../cart/CartContext";
@@ -22,14 +22,13 @@ interface ICheckoutFormProps {
 }
 
 export default function CheckoutForm() {
-
-    const {branchId} = useParams<{ branchId: string }>();
+    const { branchId } = useParams<{ branchId: string }>();
     const [tables, setTables] = useState<number>(0);
     const { carts, clearCart } = useCart();
     const { user, token } = useAuth();
     const navigate = useNavigate();
 
-    useEffect(()=> {
+    useEffect(() => {
         if (!branchId) {
             console.error("Branch ID is missing in CheckoutForm");
             return;
@@ -45,10 +44,9 @@ export default function CheckoutForm() {
             } catch (error) {
                 console.error("Error fetching branch info:", error);
             }
-        }
+        };
 
         fetchBranchInfo();
-
     }, [branchId]);
 
     const handleSubmit = async (event: React.FormEvent) => {
@@ -60,7 +58,7 @@ export default function CheckoutForm() {
         }
 
         if (!user) {
-            console.error("User is missing in handleSubmit");
+            console.error("User  is missing in handleSubmit");
             return;
         }
 
@@ -84,21 +82,18 @@ export default function CheckoutForm() {
             const response = await api.post("/Order", Object.assign({}, orderPlacement));
             if (response.status === 201) {
                 console.log("Order placed successfully:", response.data);
-
                 const order = response.data as IOrder;
-
                 if (formProps.paymentMethod.value !== "cash" && order.redirectUrl) {
                     window.location.href = order.redirectUrl;
-                } else{
+                } else {
                     navigate(`/orders/${order.orderId}`, { replace: true });
                 }
-
                 clearCart(branchId);
             }
         } catch (error) {
             console.error("Error placing order:", error);
         }
-    }
+    };
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -112,7 +107,6 @@ export default function CheckoutForm() {
                 </h2>
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    
                     {/* Take Away */}
                     <label className="relative cursor-pointer">
                         <input 
@@ -155,27 +149,6 @@ export default function CheckoutForm() {
                             </div>
                         </label>
                     )}
-
-                    {/* Delivery */}
-                    {/* <label className="relative cursor-pointer">
-                        <input 
-                            type="radio" 
-                            name="orderType" 
-                            value="delivery" 
-                            id="delivery" 
-                            className="sr-only peer"
-                        />
-                        <div className="flex items-center p-4 border-2 border-border-light rounded-lg bg-bg-secondary peer-checked:border-color-primary peer-checked:bg-primary peer-checked:text-text-white transition-all duration-200 hover:border-border-medium">
-                            <svg className="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
-                                <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707L16 7.586A1 1 0 0015.414 7H14z" />
-                            </svg>
-                            <div>
-                                <div className="font-semibold">Delivery</div>
-                                <div className="text-sm opacity-80">Delivered to you</div>
-                            </div>
-                        </div>
-                    </label> */}
                 </div>
             </div>
 
@@ -288,6 +261,5 @@ export default function CheckoutForm() {
                 </button>
             </div>
         </form>
-    )
-
+    );
 }
