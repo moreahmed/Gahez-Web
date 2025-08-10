@@ -27,8 +27,6 @@ export default function CheckoutForm() {
     const { carts, clearCart } = useCart();
     const { user, token } = useAuth();
     const navigate = useNavigate();
-    const [orderStatus, setOrderStatus] = useState<string>("queued"); // Mock order status
-    const [orderId, setOrderId] = useState<string | null>(null); // Mock order ID
 
     useEffect(() => {
         if (!branchId) {
@@ -85,7 +83,6 @@ export default function CheckoutForm() {
             if (response.status === 201) {
                 console.log("Order placed successfully:", response.data);
                 const order = response.data as IOrder;
-                setOrderId(order.orderId); // Set the order ID
                 if (formProps.paymentMethod.value !== "cash" && order.redirectUrl) {
                     window.location.href = order.redirectUrl;
                 } else {
@@ -95,20 +92,6 @@ export default function CheckoutForm() {
             }
         } catch (error) {
             console.error("Error placing order:", error);
-        }
-    };
-
-    const handleCancelOrder = async () => {
-        if (orderStatus === "queued" && orderId) {
-            try {
-                await api.delete(`/Order/${orderId}`); // Mock API call to cancel the order
-                setOrderStatus("cancelled");
-                console.log("Order cancelled successfully");
-            } catch (error) {
-                console.error("Error cancelling order:", error);
-            }
-        } else {
-            console.log("Order cannot be cancelled as it is being prepared mf");
         }
     };
 
@@ -264,19 +247,6 @@ export default function CheckoutForm() {
                     </label>
                 </div>
             </div>
-
-            {/* Cancel Order Button */}
-            {orderStatus === "queued" && (
-                <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
-                    <button 
-                        type="button"
-                        onClick={handleCancelOrder}
-                        className="w-full bg-red-500 text-text-white py-4 rounded-lg font-semibold text-lg hover:bg-red-600 transition-all duration-200 shadow-lg flex items-center justify-center"
-                    >
-                        Cancel Order
-                    </button>
-                </div>
-            )}
 
             {/* Submit Button */}
             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
