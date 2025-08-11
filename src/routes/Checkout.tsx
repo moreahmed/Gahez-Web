@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import CheckoutForm from "../features/order/CheckoutForm";
+import Map from "../components/Map";
 
 export default function Checkout() {
 
@@ -41,11 +42,11 @@ export default function Checkout() {
                 </div>
 
                 <div className="space-y-6">
-                    {/* Map Section - Commented out for now */}
-                    {/* <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
-                        <h2 className="text-xl font-bold text-text-primary mb-4">Delivery Location</h2>
+                    {/* Map Section */}
+                    <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
+                        <h2 className="text-xl font-bold text-text-primary mb-4">Branch Location</h2>
                         <Map />
-                    </div> */}
+                    </div>
 
                     {/* Checkout Form */}
                     <CheckoutForm/>
