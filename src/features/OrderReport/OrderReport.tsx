@@ -50,7 +50,7 @@ export default function OrderReport() {
                     <div className="mt-4">
                         <button 
                             type="button"
-                            className="w-full bg-blue-500 text-text-white py-2 rounded-lg font-semibold text-lg hover:bg-blue-600 transition-all duration-200 shadow-lg"
+                            className="w-full bg-primary text-text-white py-2 rounded-lg font-semibold text-lg hover:bg-primary-light transition-all duration-200 shadow-lg"
                         >
                             Mark as Received
                         </button>
@@ -61,7 +61,7 @@ export default function OrderReport() {
                 <div className="mt-6">
                     <h3 className="text-lg font-semibold text-text-primary mb-2">Message</h3>
                     <textarea
-                        className="w-full h-24 p-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full h-24 p-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="Add your message here..."
                     ></textarea>
                 </div>
