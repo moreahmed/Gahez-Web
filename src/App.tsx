@@ -14,6 +14,7 @@ import Orders from './routes/Orders'
 import Order from './routes/Order'
 import DeliverConfirmation from './features/order/DeliverConfirmation'
 import Home from './routes/Home'
+import OrderReportRoute from './routes/OrderReportRoute'
 
 function App() {
 
@@ -70,7 +71,14 @@ function App() {
                     <DeliverConfirmation />
                   </ProtectedRoute>
                 } />
-                
+
+                <Route path="/order/report" element={
+                  <ProtectedRoute>
+                    <OrderReportRoute />
+                  </ProtectedRoute>
+                }
+                />
+
               </Route>
             </Routes>
             
