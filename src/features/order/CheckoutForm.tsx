@@ -25,8 +25,23 @@ export default function CheckoutForm() {
     const { branchId } = useParams<{ branchId: string }>();
     const [tables, setTables] = useState<number>(0);
     const { carts, clearCart } = useCart();
+    const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
     const { user, token } = useAuth();
     const navigate = useNavigate();
+
+    useEffect(()=> {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((position) => {
+                setLocation({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                });
+            }, (error) => {
+                console.error("Error getting location:", error);
+                navigate(`/branches/${branchId}`);
+            });
+        }
+    }, []);
 
     useEffect(() => {
         if (!branchId) {
@@ -64,6 +79,8 @@ export default function CheckoutForm() {
 
         const formProps = event.target as typeof event.target & ICheckoutFormProps;
 
+        console.log(location)
+
         const orderPlacement = new OrderPlacement(
             branchId,
             user.id,
@@ -74,7 +91,9 @@ export default function CheckoutForm() {
             })),
             formProps.paymentMethod.value,
             parseInt(formProps.orderType.value),
-            tables > 0 ? tables : undefined
+            location!.latitude,
+            location!.longitude,
+            tables > 0 ? tables : undefined,
         );
 
         try {
