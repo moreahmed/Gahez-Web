@@ -23,8 +23,8 @@ export default class OrderPlacement {
         this.items = items;
         this.paymentMethod = paymentMethod;
         this.orderType = orderType;
-        this.tableNumber = tableNumber;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.tableNumber = tableNumber;
     }
 }

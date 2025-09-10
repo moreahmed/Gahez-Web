@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import api, { setAuthToken } from "../../utils/api";
 import IBranchInfo from "../../interfaces/IBranchInfo";
 import { useCart } from "../cart/CartContext";
@@ -28,6 +28,9 @@ export default function CheckoutForm() {
     const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
     const { user, token } = useAuth();
     const navigate = useNavigate();
+
+    const [searchParams] = useSearchParams();
+    const tableParam = searchParams.get("table");
 
     useEffect(()=> {
         if (navigator.geolocation) {
@@ -79,8 +82,6 @@ export default function CheckoutForm() {
 
         const formProps = event.target as typeof event.target & ICheckoutFormProps;
 
-        console.log(location)
-
         const orderPlacement = new OrderPlacement(
             branchId,
             user.id,
@@ -90,10 +91,10 @@ export default function CheckoutForm() {
                 price: item.item.price
             })),
             formProps.paymentMethod.value,
-            parseInt(formProps.orderType.value),
+            tableParam ? OrderType.DineIn : parseInt(formProps.orderType.value),
             location!.latitude,
             location!.longitude,
-            tables > 0 ? tables : undefined,
+            tables > 0 && tableParam ? parseInt(tableParam, 10) : undefined,
         );
 
         try {
@@ -116,7 +117,9 @@ export default function CheckoutForm() {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
+
             {/* Order Type Section */}
+            {!tableParam && (
             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                 <h2 className="text-xl font-bold text-text-primary mb-4 flex items-center">
                     <svg className="w-5 h-5 mr-2 text-color-primary" fill="currentColor" viewBox="0 0 20 20">
@@ -170,7 +173,8 @@ export default function CheckoutForm() {
                     )}
                 </div>
             </div>
-
+            )}
+            
             {/* Customer Details Section */}
             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                 <h2 className="text-xl font-bold text-text-primary mb-4 flex items-center">

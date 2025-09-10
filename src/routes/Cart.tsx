@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useCart } from "../features/cart/CartContext";
 import { useEffect, useState } from "react";
 import api from "../utils/api";
@@ -9,6 +9,8 @@ export default function Cart(){
     const { branchId } = useParams<{ branchId: string }>();
     const [isBranchOpen, setIsBranchOpen] = useState<boolean | null>(null);
     const [checkingBranchStatus, setCheckingBranchStatus] = useState(true);
+    const [searchParams] = useSearchParams();
+    const tableParam = searchParams.get("table");
 
     if (!branchId) {
         return (
@@ -188,7 +190,7 @@ export default function Cart(){
                                 </div>
                             ) : (
                                 <Link 
-                                    to={`/checkout/${branchId}`}
+                                    to={`/checkout/${branchId}${tableParam ? `?table=${tableParam}` : ''}`}
                                     className="w-full mt-6 bg-color-primary bg-primary text-white py-3 md:py-4 rounded-lg font-semibold text-base md:text-lg hover:bg-color-primary-light transition-all duration-200 shadow-lg flex items-center justify-center"
                                 >
                                     Proceed to Checkout

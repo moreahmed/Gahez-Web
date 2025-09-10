@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import IMenuItem from "../../interfaces/IMenuItem";
 import api from "../../utils/api";
 import FileService from "../../services/fileService";
@@ -15,6 +15,9 @@ export default function ItemPreview(){
     const [itemInCart, setItemInCart] = useState<boolean>(false);
     const { selectedBranchId } = useBranch();
     const { carts, addToCart, updateCartItemQuantity, lookForItem } = useCart();
+
+    const [searchParams] = useSearchParams();
+    const tableParam = searchParams.get("table");
 
     useEffect(() => {
         const fetchItem = async () => {
@@ -66,7 +69,7 @@ export default function ItemPreview(){
         <div className=" p-6 ">
 
             {/* Cart Button */}
-            <Link to={`/cart/${selectedBranchId}`} className="absolute top-6 right-6 bg-primary text-text-white rounded-full p-2 shadow-lg hover:bg-primary-light transition-colors duration-200">
+            <Link to={`/cart/${selectedBranchId}${tableParam ? `?table=${tableParam}` : ''}`} className="absolute top-6 right-6 bg-primary text-text-white rounded-full p-2 shadow-lg hover:bg-primary-light transition-colors duration-200">
                 <Icon icon="mynaui:cart-solid" className="text-xl" />
             </Link>
 
