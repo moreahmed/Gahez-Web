@@ -5,42 +5,42 @@
 }
 
 @theme {
-    /* Brand Colors */
-    --color-primary: #7A08FA;
-    --color-primary-light: #C264FE;
-    --color-accent: #FCB430;
+    /* Modified for a medical theme ig*/
+    --color-primary: #0E7490; /* Teal/cyan-based color for medical theme */
+    --color-primary-light: #38BDF8; /* Lighter teal/blue for accents */
+    --color-accent: #10B981; /* Green for health associations */
 
     /* Backgrounds */
     --color-bg-primary: #FFFFFF;
-    --color-bg-secondary: #F8F9FA;
+    --color-bg-secondary: #F1F5F9; /* Slightly bluer secondary background */
     --color-bg-card: #FFFFFF;
     
     /* Dark Mode Backgrounds */
-    --color-bg-dark-primary: #0F0F0F;
-    --color-bg-dark-secondary: #1A1A1A;
-    --color-bg-dark-card: #242424;
+    --color-bg-dark-primary: #0F172A; /* Darker blue-tinted background */
+    --color-bg-dark-secondary: #1E293B;
+    --color-bg-dark-card: #334155;
 
     /* Text Colors */
-    --color-text-primary: #1A1A1A;
-    --color-text-secondary: #6B7280;
-    --color-text-muted: #9CA3AF;
+    --color-text-primary: #0F172A; /* Darker for better readability */
+    --color-text-secondary: #475569;
+    --color-text-muted: #94A3B8;
     --color-text-white: #FFFFFF;
     
     /* Dark Mode Text */
     --color-text-dark-primary: #FFFFFF;
-    --color-text-dark-secondary: #D1D5DB;
-    --color-text-dark-muted: #9CA3AF;
+    --color-text-dark-secondary: #E2E8F0;
+    --color-text-dark-muted: #94A3B8;
 
     /* Borders */
-    --color-border-light: #E5E7EB;
-    --color-border-medium: #D1D5DB;
-    --color-border-dark: #374151;
+    --color-border-light: #E2E8F0;
+    --color-border-medium: #CBD5E1;
+    --color-border-dark: #475569;
 
     /* Status Colors */
-    --color-success: #10B981;
-    --color-error: #EF4444;
-    --color-warning: #F59E0B;
-    --color-info: #3B82F6;
+    --color-success: #10B981; /* Green for success/healthy */
+    --color-error: #EF4444; /* Red for errors/alerts */
+    --color-warning: #F59E0B; /* Amber for warnings */
+    --color-info: #3B82F6; /* Blue for information */
 
     /* Fonts */
     --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;

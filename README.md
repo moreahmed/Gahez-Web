@@ -1,6 +1,6 @@
-# Gahez - Restaurant Ordering System
+# Gahez Web Application - Updated to MediStore
 
-A modern, responsive restaurant ordering system built with React, TypeScript, and Tailwind CSS.
+A modern, responsive pharmacy ordering system built with React, TypeScript, and Tailwind CSS.
 
 ## 📚 Documentation for Developers
 
@@ -24,8 +24,8 @@ This project includes comprehensive documentation to help junior developers unde
 ## ✨ Features
 
 - 🔐 **Authentication**: Google OAuth integration with JWT tokens
-- 🏪 **Restaurant Discovery**: Browse restaurants with real-time status
-- 🛒 **Multi-Branch Cart**: Separate carts for different restaurants
+- 🏪 **Pharmacy Discovery**: Browse pharmacies with real-time status
+- 🛒 **Multi-Branch Cart**: Separate carts for different pharmacies
 - 📱 **Responsive Design**: Works perfectly on mobile, tablet, and desktop
 - ⚡ **Fast Loading**: Optimized with Vite and lazy-loaded components
 - 🎨 **Modern UI**: Clean design with Tailwind CSS and smooth animations
@@ -45,12 +45,12 @@ This project includes comprehensive documentation to help junior developers unde
 ## 📁 Project Structure
 
 ```
-gahez/
+medistore/
 ├── public/                 # Static assets
 ├── src/
 │   ├── features/          # Feature-based components
 │   │   ├── auth/         # Authentication components
-│   │   ├── branch/       # Restaurant/branch components
+│   │   ├── branch/       # Pharmacy/branch components
 │   │   ├── cart/         # Shopping cart functionality
 │   │   ├── home/         # Home page components
 │   │   └── order/        # Order management
@@ -75,7 +75,7 @@ gahez/
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd gahez
+cd medistore
 
 # Install dependencies
 npm install
@@ -115,7 +115,7 @@ graph TD
 
 The app uses a consistent design system built with Tailwind CSS:
 
-- **Colors**: Custom color palette with CSS variables
+- **Colors**: Medical-themed color palette with CSS variables
 - **Typography**: Responsive font sizes and weights
 - **Components**: Reusable component patterns
 - **Layouts**: Flexible grid and flexbox layouts
@@ -140,7 +140,7 @@ The application is fully responsive with breakpoints:
 
 ## 🛒 Cart System
 
-- Multi-restaurant cart support
+- Multi-pharmacy cart support
 - Persistent cart storage (localStorage)
 - Real-time cart updates
 - Branch-specific cart management
@@ -210,7 +210,3 @@ This project is designed to be educational and includes extensive documentation 
 Start with the [Developer Guide](./DEVELOPER_GUIDE.md) and work through the other documentation files to build a comprehensive understanding of the system.
 
 **Remember**: Every expert was once a beginner. Don't hesitate to ask questions and experiment with the code! 🚀
-
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import IMenuItem from "../../interfaces/IMenuItem";
 import api from "../../utils/api";
-import FileService from "../../services/fileService";
 import { Icon } from "@iconify/react";
 import { useCart } from "../cart/CartContext";
 import { useBranch } from "../restaurant/BranchContext";
@@ -24,10 +23,13 @@ export default function ItemPreview(){
                 return;
             }
 
-            // Extract image presigned URL
-            const image = await FileService.getPresignedUrl(response.data.imageUrl);
+            // Using placeholder image for medicine
+            const itemData = {
+                ...response.data,
+                image: `https://placehold.co/600x400/e2e8f0/0E7490?text=${encodeURIComponent(response.data.name)}`
+            };
 
-            setItem({ ...response.data, image });
+            setItem(itemData);
         };
 
         fetchItem();
@@ -63,7 +65,7 @@ export default function ItemPreview(){
 
     return (
 
-        <div className=" p-6 ">
+        <div className="p-6">
 
             {/* Cart Button */}
             <Link to={`/cart/${selectedBranchId}`} className="absolute top-6 right-6 bg-primary text-text-white rounded-full p-2 shadow-lg hover:bg-primary-light transition-colors duration-200">
@@ -71,17 +73,17 @@ export default function ItemPreview(){
             </Link>
 
             {item ? (
-                <div >
+                <div>
                     <h2 className="text-2xl font-bold mb-6 text-color-primary font-heading">{item.name}</h2>
                     <img src={item.image} alt={item.name} className="w-full h-64 object-cover rounded-lg mb-4" />
                     <p className="text-text-secondary mb-4">{item.description}</p>
-                    <p className="text-lg font-semibold text-color-primary">Price:{item.price.toFixed(2)} L.E</p>
+                    <p className="text-lg font-semibold text-color-primary">Price: {item.price.toFixed(2)} L.E</p>
                     <p className="text-sm text-text-secondary mt-2">Category: {item.category}</p>
-                    <p className="text-sm text-text-secondary mt-2">Preparation Time: {item.preparationTime} minutes</p>
+                    <p className="text-sm text-text-secondary mt-2">Processing Time: {item.preparationTime} minutes</p>
                 </div>
             ) : (
                 <div className="text-center text-text-secondary">
-                    <p>Loading item details...</p>
+                    <p>Loading product details...</p>
                 </div>
             )}
 
@@ -96,7 +98,7 @@ export default function ItemPreview(){
                     </div>
                 ) : (
                     <button onClick={handleAddToCart} className="flex items-center justify-center gap-2 hover:bg-primary-light transition-all duration-200 w-full h-full px-4 py-3 cursor-pointer">
-                        <p >Add to Cart</p>
+                        <p>Add to Cart</p>
                         <Icon icon="mynaui:cart-solid"/>
                     </button>
                 )}

@@ -16,19 +16,17 @@ export default function RestaurantMenu() {
             try {
                 const response = await api.get<IMenuItem[]>(`/Item/branch/${branchId}`);
 
-                // Extract image URLs for each menu item
-
-                const updatedMenuItems = await Promise.all(
-                    response.data.map(async (item) => {
-                        const image = await FileService.getPresignedUrl(item.imageUrl);
-                        return { ...item, image };
-                    })
-                );
+                // For placeholders instead of actual images
+                const updatedMenuItems = response.data.map(item => {
+                    return { 
+                        ...item, 
+                        image: `https://placehold.co/600x400/e2e8f0/0E7490?text=Medicine+${item.category}`
+                    };
+                });
 
                 setMenuItems(updatedMenuItems);
 
                 // Extract unique categories from the menu items
-
                 const uniqueCategories = Array.from(new Set(response.data.map(item => item.category)));
                 setCategories(uniqueCategories);
             } catch (error) {
@@ -44,10 +42,10 @@ export default function RestaurantMenu() {
             {/* Menu Header */}
             <div className="mb-6 text-center">
                 <h2 className="text-2xl font-bold mb-2 text-color-primary font-heading">
-                    Restaurant Menu
+                    Pharmacy Products
                 </h2>
                 <p className="text-text-secondary">
-                    Browse our delicious selection
+                    Browse our health products and medications
                 </p>
             </div>
 
@@ -60,11 +58,11 @@ export default function RestaurantMenu() {
                             onClick={() => setSelectedCategory(null)}
                             className={`flex-shrink-0 px-6 py-3 rounded-full text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
                                 selectedCategory === null 
-                                    ? 'bg-color-primary text-primary transform scale-105' 
+                                    ? 'bg-color-primary text-white transform scale-105' 
                                     : 'bg-bg-secondary text-text-secondary border border-border-light hover:bg-bg-primary hover:border-border-medium'
                             }`}
                         >
-                            🍽️ All Items
+                            💊 All Products
                         </button>
                         
                         {/* Category Buttons */}
@@ -74,7 +72,7 @@ export default function RestaurantMenu() {
                                 onClick={() => setSelectedCategory(category)}
                                 className={`flex-shrink-0 px-6 py-3 rounded-full text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
                                     selectedCategory === category 
-                                        ? 'bg-color-primary text-primary shadow-lg transform scale-105' 
+                                        ? 'bg-color-primary text-white shadow-lg transform scale-105' 
                                         : 'bg-bg-secondary text-text-secondary border border-border-light hover:bg-bg-primary hover:border-border-medium'
                                 }`}
                             >
@@ -131,7 +129,7 @@ export default function RestaurantMenu() {
                                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
                                 </svg>
                                 <span className="text-sm text-text-muted">
-                                    {item.preparationTime} mins prep time
+                                    {item.preparationTime} mins processing time
                                 </span>
                             </div>
 
@@ -153,7 +151,7 @@ export default function RestaurantMenu() {
                         <path fillRule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z" clipRule="evenodd" />
                     </svg>
                     <p className="text-text-muted">
-                        {selectedCategory ? `No items found in ${selectedCategory} category` : 'Loading menu items...'}
+                        {selectedCategory ? `No items found in ${selectedCategory} category` : 'Loading products...'}
                     </p>
                 </div>
             )}

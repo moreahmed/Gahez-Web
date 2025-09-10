@@ -86,11 +86,11 @@ export default function Home(){
                         <div className="flex items-center justify-between">
                             <div className="flex items-center">
                                 <div className="w-10 h-10 ">
-                                    <img src="/logo.png" alt="Gahez Logo" className="w-full h-full object-contain" />
+                                    <img src="/logo.png" alt="MediStore Logo" className="w-full h-full object-contain" />
                                 </div>
                                 <div>
-                                    <h1 className="text-xl font-bold text-color-primary font-heading">Gahez</h1>
-                                    <p className="text-xs text-text-muted">Gahez Restaurant System</p>
+                                    <h1 className="text-xl font-bold text-color-primary font-heading">MediStore</h1>
+                                    <p className="text-xs text-text-muted">Online Pharmacy System</p>
                                 </div>
                             </div>
                             <Link 
@@ -106,30 +106,30 @@ export default function Home(){
                 {/* Welcome Content */}
                 <div className="max-w-4xl mx-auto px-4 py-16 text-center">
                     <div className="w-24 h-24 bg-gradient-to-r from-primary to-primary-light rounded-full flex items-center justify-center mx-auto mb-6">
-                        <img src="/logo.png" alt="Gahez Logo" className="w-full h-full object-contain" />
+                        <Icon icon="icon-park-solid:medicine-bottle" className="w-12 h-12 text-white" />
                     </div>
                     <h1 className="text-4xl font-bold text-text-primary font-heading mb-4">
-                        Welcome to Gahez
+                        Welcome to MediStore
                     </h1>
                     <p className="text-xl text-text-secondary mb-8 max-w-2xl mx-auto">
-                        Your personal food ordering dashboard. Sign in to view your orders, explore restaurants, and track your food journey.
+                        Your trusted online pharmacy. Sign in to order medications, health products, and track your deliveries.
                     </p>
                     
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
-                            <Icon icon="mdi:food" className="w-12 h-12 text-primary mx-auto mb-4" />
-                            <h3 className="text-lg font-bold text-text-primary mb-2">Order Food</h3>
-                            <p className="text-text-secondary text-sm">Browse menus and place orders from your favorite restaurants</p>
+                            <Icon icon="medical-icon:medicine" className="w-12 h-12 text-primary mx-auto mb-4" />
+                            <h3 className="text-lg font-bold text-text-primary mb-2">Order Medicines</h3>
+                            <p className="text-text-secondary text-sm">Browse our catalog and place orders for your prescriptions</p>
                         </div>
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                             <Icon icon="mdi:clock-outline" className="w-12 h-12 text-primary mx-auto mb-4" />
                             <h3 className="text-lg font-bold text-text-primary mb-2">Track Orders</h3>
-                            <p className="text-text-secondary text-sm">Real-time updates on your order preparation and delivery</p>
+                            <p className="text-text-secondary text-sm">Real-time updates on your medication orders and delivery</p>
                         </div>
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                             <Icon icon="mdi:heart" className="w-12 h-12 text-primary mx-auto mb-4" />
-                            <h3 className="text-lg font-bold text-text-primary mb-2">Save Favorites</h3>
-                            <p className="text-text-secondary text-sm">Keep track of your favorite dishes and restaurants</p>
+                            <h3 className="text-lg font-bold text-text-primary mb-2">Health Products</h3>
+                            <p className="text-text-secondary text-sm">Shop for vitamins, supplements, and health essentials</p>
                         </div>
                     </div>
 
@@ -154,10 +154,10 @@ export default function Home(){
                     <div className="flex items-center justify-between">
                         <div className="flex items-center"> 
                             <div className="w-10 h-10 mr-3">
-                                <img src="/logo.png" alt="Gahez Logo" className="w-full h-full object-contain" />
+                                <img src="/logo.png" alt="MediStore Logo" className="w-full h-full object-contain" />
                             </div>
                             <div>
-                                <h1 className="text-xl font-bold text-color-primary font-heading">Gahez</h1>
+                                <h1 className="text-xl font-bold text-color-primary font-heading">MediStore</h1>
                                 <p className="text-xs text-text-muted">Welcome back, {user?.email.split('@')[0]}</p>
                             </div>
                         </div>
@@ -173,7 +173,7 @@ export default function Home(){
                         Good {getTimeOfDay()}, {user?.email.split('@')[0]}!
                     </h1>
                     <p className="text-text-secondary">
-                        Here's what's happening with your food orders
+                        Here's what's happening with your medication orders
                     </p>
                 </div>
 
@@ -192,13 +192,6 @@ export default function Home(){
                             </span>
                         )}
                     </Link>
-                    {/* <Link 
-                        to="/branches" 
-                        className="flex items-center justify-center px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-light transition-colors duration-200 w-full sm:w-auto"
-                    >
-                        <Icon icon="mdi:store" className="w-5 h-5 mr-2" />
-                        Order Food
-                    </Link> */}
                 </div>
 
                 {/* Active Orders Alert */}
@@ -238,7 +231,7 @@ export default function Home(){
                                 : 'text-text-secondary hover:text-primary hover:bg-bg-secondary'
                         }`}
                     >
-                        <Icon icon="mdi:food" className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2 flex-shrink-0" />
+                        <Icon icon="icon-park-solid:medicine-bottle" className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2 flex-shrink-0" />
                         <span className="hidden sm:inline ml-1 truncate">My Orders</span>
                         <span className="sm:hidden ml-1 truncate">Orders</span>
                     </button>
@@ -250,8 +243,8 @@ export default function Home(){
                                 : 'text-text-secondary hover:text-primary hover:bg-bg-secondary'
                         }`}
                     >
-                        <Icon icon="mdi:store" className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2 flex-shrink-0" />
-                        <span className="hidden sm:inline ml-1 truncate">Restaurants</span>
+                        <Icon icon="icon-park-solid:pharmacy" className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2 flex-shrink-0" />
+                        <span className="hidden sm:inline ml-1 truncate">Pharmacies</span>
                         <span className="sm:hidden ml-1 truncate">Stores</span>
                     </button>
                     <button
@@ -323,15 +316,15 @@ export default function Home(){
                                         
                                         {recentOrders.length === 0 ? (
                                             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-12 text-center">
-                                                <Icon icon="mdi:food-off-outline" className="w-16 h-16 text-text-muted mx-auto mb-4" />
+                                                <Icon icon="icon-park-solid:medicine-bottle-off" className="w-16 h-16 text-text-muted mx-auto mb-4" />
                                                 <h3 className="text-lg font-bold text-text-primary mb-2">No orders yet</h3>
-                                                <p className="text-text-secondary mb-4">Start your food journey by placing your first order!</p>
+                                                <p className="text-text-secondary mb-4">Start your health journey by placing your first order!</p>
                                                 <Link 
                                                     to="/branches" 
                                                     className="inline-flex items-center px-6 py-3 bg-color-primary text-white rounded-lg hover:bg-primary-light transition-colors duration-200"
                                                 >
-                                                    <Icon icon="mdi:store" className="w-5 h-5 mr-2" />
-                                                    Browse Restaurants
+                                                    <Icon icon="icon-park-solid:pharmacy" className="w-5 h-5 mr-2" />
+                                                    Browse Pharmacies
                                                 </Link>
                                             </div>
                                         ) : (
@@ -350,20 +343,20 @@ export default function Home(){
                             {branchesLoading ? (
                                 <div className="text-center py-12">
                                     <div className="animate-spin w-16 h-16 border-4 border-color-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-                                    <p className="text-text-secondary">Loading restaurants...</p>
+                                    <p className="text-text-secondary">Loading pharmacies...</p>
                                 </div>
                             ) : branches.length === 0 ? (
                                 <div className="text-center py-12">
-                                    <Icon icon="mdi:store-off" className="w-24 h-24 text-text-muted mx-auto mb-6" />
-                                    <h2 className="text-2xl font-bold text-text-primary mb-4">No Restaurants Available</h2>
-                                    <p className="text-text-secondary mb-6">There are currently no restaurants available in your area</p>
+                                    <Icon icon="icon-park-solid:pharmacy-off" className="w-24 h-24 text-text-muted mx-auto mb-6" />
+                                    <h2 className="text-2xl font-bold text-text-primary mb-4">No Pharmacies Available</h2>
+                                    <p className="text-text-secondary mb-6">There are currently no pharmacies available in your area</p>
                                 </div>
                             ) : (
                                 <>
                                     <div className="flex items-center justify-between mb-6">
                                         <h2 className="text-xl font-bold text-text-primary flex items-center">
-                                            <Icon icon="mdi:store" className="w-6 h-6 mr-2 text-color-primary" />
-                                            Available Restaurants ({branches.length})
+                                            <Icon icon="icon-park-solid:pharmacy" className="w-6 h-6 mr-2 text-color-primary" />
+                                            Available Pharmacies ({branches.length})
                                         </h2>
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -448,7 +441,7 @@ function OrderCard({ order, showStatus }: { order: IOrder; showStatus: boolean }
                 <div className="flex items-start justify-between mb-4">
                     <div>
                         <h3 className="text-lg font-bold text-text-primary flex items-center">
-                            <Icon icon="mdi:store" className="w-5 h-5 mr-2 text-color-primary" />
+                            <Icon icon="icon-park-solid:pharmacy" className="w-5 h-5 mr-2 text-color-primary" />
                             {order.restaurantName}
                         </h3>
                         {order.orderNumber != null && (
@@ -470,7 +463,7 @@ function OrderCard({ order, showStatus }: { order: IOrder; showStatus: boolean }
                         {new Date(order.orderDate).toLocaleDateString()}
                     </div>
                     <div className="flex items-center text-text-secondary">
-                        <Icon icon={order.orderType === "Dine In" ? "mdi:silverware-fork-knife" : order.orderType === "Takeaway" ? "mdi:shopping-outline" : "mdi:truck-delivery-outline"} className="w-4 h-4 mr-2" />
+                        <Icon icon={order.orderType === "Dine In" ? "mdi:pill" : order.orderType === "Takeaway" ? "mdi:shopping-outline" : "mdi:truck-delivery-outline"} className="w-4 h-4 mr-2" />
                         {order.orderType}
                     </div>
                 </div>
@@ -479,7 +472,7 @@ function OrderCard({ order, showStatus }: { order: IOrder; showStatus: boolean }
     );
 }
 
-// Branch Card Component for Restaurants Tab
+// Branch Card Component for Pharmacies Tab
 function BranchCard({ branch }: { branch: IBranch }) {
     return (
         <Link to={`/branch/${branch.branchId}`} className="block">
@@ -488,20 +481,8 @@ function BranchCard({ branch }: { branch: IBranch }) {
                 {/* Branch Header */}
                 <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center flex-1">
-                        {branch.logoUrl ? (
-                            <img 
-                                src={branch.logoUrl} 
-                                alt={`${branch.restaurantName} Logo`}
-                                className="w-12 h-12 rounded-lg object-cover mr-3 flex-shrink-0"
-                                onError={(e) => {
-                                    const target = e.target as HTMLImageElement;
-                                    target.style.display = 'none';
-                                    target.nextElementSibling!.classList.remove('hidden');
-                                }}
-                            />
-                        ) : null}
-                        <div className={`w-12 h-12 bg-color-primary bg-opacity-10 rounded-lg flex items-center justify-center mr-3 flex-shrink-0 ${branch.logoUrl ? 'hidden' : ''}`}>
-                            <Icon icon="mdi:store" className="w-6 h-6 text-color-primary" />
+                        <div className="w-12 h-12 bg-color-primary bg-opacity-10 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                            <Icon icon="icon-park-solid:pharmacy" className="w-6 h-6 text-color-primary" />
                         </div>
                         <div className="min-w-0">
                             <h3 className="text-lg font-bold text-text-primary truncate">
@@ -533,7 +514,7 @@ function BranchCard({ branch }: { branch: IBranch }) {
                 <div className="mt-4 pt-4 border-t border-border-light">
                     <div className="flex items-center justify-between">
                         <span className="text-sm text-text-secondary">
-                            Tap to view menu
+                            Tap to view products
                         </span>
                         <Icon icon="mdi:arrow-right" className="w-5 h-5 text-color-primary" />
                     </div>
