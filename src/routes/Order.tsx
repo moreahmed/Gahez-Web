@@ -52,6 +52,19 @@ export default function Order(){
         fetchEstimatedTime();
     }, [order]);
 
+    const handleCancelOrder = async () => {
+        if (order?.orderStatus === "queued" && orderId) {
+            try {
+                await api.put(`/Order/cancel/${orderId}`); // Mock API call to cancel the order
+                console.log("Order cancelled successfully");
+            } catch (error) {
+                console.error("Error cancelling order:", error);
+            }
+        } else {
+            console.log("Order cannot be cancelled as it is being prepared mf");
+        }
+    };
+
     return (
         <div className="min-h-screen bg-bg-secondary p-4 md:p-6">
             <div className="max-w-4xl mx-auto">
@@ -310,6 +323,19 @@ export default function Order(){
                                 </div>
                             </div>
                         </div>
+
+                        {/* Cancel Order Button */}
+                        {order?.orderStatus === "queued" && (
+                            <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
+                                <button 
+                                    type="button"
+                                    onClick={handleCancelOrder}
+                                    className="w-full bg-red-500 text-text-white py-4 rounded-lg font-semibold text-lg hover:bg-red-600 transition-all duration-200 shadow-lg flex items-center justify-center"
+                                >
+                                    Cancel Order
+                                </button>
+                            </div>
+                        )}
                     </div>
                 ) : (
                     <div className="text-center py-16">

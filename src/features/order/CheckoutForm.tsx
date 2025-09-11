@@ -62,6 +62,7 @@ const LocationDistanceCheck = ({ isTooFar, onFindNearestBranch, error }: Locatio
 };
 
 export default function CheckoutForm() {
+
   const { branchId } = useParams<{ branchId: string }>();
   const [tables, setTables] = useState<number>(0);
   const [isTooFar, setIsTooFar] = useState(false);
@@ -140,8 +141,6 @@ export default function CheckoutForm() {
   const handleFindNearestBranch = () => {
     console.log("Finding nearest branch...");
    
-
-
     navigate('/branch-locator'); // Example navigation
   };
 
@@ -239,6 +238,7 @@ export default function CheckoutForm() {
                 <div className="font-semibold">Take Away</div>
                 <div className="text-sm opacity-80">Pick up your order</div>
               </div>
+
             </div>
           </label>
 
