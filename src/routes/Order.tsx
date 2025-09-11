@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import IOrder from "../features/order/IOrder";
 import api from "../utils/api";
 import { Icon } from "@iconify/react";
+import AuthCodeInput from "../features/2FA/TwoFA";
 
 export default function Order(){
 
@@ -51,6 +52,44 @@ export default function Order(){
 
         fetchEstimatedTime();
     }, [order]);
+
+    const handleCancelOrder = async () => {
+        if (order?.orderStatus === "queued" && orderId) {
+            try {
+                await api.put(`/Order/cancel/${orderId}`); // Mock API call to cancel the order
+                console.log("Order cancelled successfully");
+            } catch (error) {
+                console.error("Error cancelling order:", error);
+            }
+        } else {
+            console.log("Order cannot be cancelled as it is being prepared mf");
+        }
+    };
+
+    const handleAuthCodeSubmit = async (code: string) => {
+        try {
+            const res = await api.put('/BranchAttendance/confirm-table', {
+                branchId: order?.branchId,
+                orderId: order?.orderId,
+                tableNumber: order?.tableNumber,
+                authCode: code
+            });
+
+            if (res.status === 200) {
+                const response = await api(`/Order/detailed/${orderId}`);
+                setOrder(response.data);
+            }
+        }
+        catch(err){
+            console.error("Error submitting auth code:", err);
+        }
+    };
+
+    if (order?.orderStatus === "Pending") {
+        return (
+            <AuthCodeInput onSubmit={handleAuthCodeSubmit} />
+        )
+    }
 
     return (
         <div className="min-h-screen bg-bg-secondary p-4 md:p-6">
@@ -310,6 +349,19 @@ export default function Order(){
                                 </div>
                             </div>
                         </div>
+
+                        {/* Cancel Order Button */}
+                        {order?.orderStatus === "queued" && (
+                            <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
+                                <button 
+                                    type="button"
+                                    onClick={handleCancelOrder}
+                                    className="w-full bg-red-500 text-text-white py-4 rounded-lg font-semibold text-lg hover:bg-red-600 transition-all duration-200 shadow-lg flex items-center justify-center"
+                                >
+                                    Cancel Order
+                                </button>
+                            </div>
+                        )}
                     </div>
                 ) : (
                     <div className="text-center py-16">

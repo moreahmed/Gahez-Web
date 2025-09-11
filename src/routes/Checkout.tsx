@@ -1,12 +1,33 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import CheckoutForm from "../features/order/CheckoutForm";
+import Map from "../components/Map";
+import IBranch from "../features/branch/IBranch";
+import api from "../utils/api";
 
 export default function Checkout() {
 
     const { branchId } = useParams<{ branchId: string }>();
+    const [branch, setBranch] = useState<IBranch | null>(null);
 
-    if (!branchId) {
+    const fetchBranchDetails = async (branchId: string) => {
+        try {
+            const response = await api.get(`/Branch/get-by-id/${branchId}`);
+            if (response.status === 200) {
+                setBranch(response.data);
+            }
+        } catch (error) {
+            console.error("Error fetching branch details:", error);
+        }
+    };
+
+    useEffect(()=>{
+        if (branchId) {
+            fetchBranchDetails(branchId);
+        }
+    }, [branchId]);
+
+    if (!branch) {
         return (
             <div className="min-h-screen bg-bg-secondary flex items-center justify-center p-6">
                 <div className="text-center">
@@ -14,15 +35,11 @@ export default function Checkout() {
                         <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
                     <h2 className="text-xl font-bold text-text-primary mb-2">Error</h2>
-                    <p className="text-text-secondary">No branch ID provided.</p>
+                    <p className="text-text-secondary">No branch provided.</p>
                 </div>
             </div>
         );
     }
-
-    useEffect(()=>{
-        console.log(`Checkout for branch ID: ${branchId}`);
-    }, [])
 
     return (
         <div className="min-h-screen bg-bg-secondary p-4 md:p-6">
@@ -41,11 +58,15 @@ export default function Checkout() {
                 </div>
 
                 <div className="space-y-6">
-                    {/* Map Section - Commented out for now */}
-                    {/* <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
-                        <h2 className="text-xl font-bold text-text-primary mb-4">Delivery Location</h2>
-                        <Map />
-                    </div> */}
+                    {/* Map Section */}
+                    <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
+                        <h2 className="text-xl font-bold text-text-primary mb-4">Branch Location</h2>
+                        <Map branchLocation={{
+                            lat: branch.latitude,
+                            lng: branch.longitude,
+                            title: branch.restaurantName
+                        }}/>
+                    </div>
 
                     {/* Checkout Form */}
                     <CheckoutForm/>
