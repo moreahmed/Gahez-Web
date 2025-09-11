@@ -44,7 +44,7 @@ function OrderCard({ order }: { order: IOrder }) {
                     </div>
                     <div className={`flex items-center px-3 py-1 ${statusConfig.bgColor} ${statusConfig.textColor} text-sm font-medium rounded-full`}>
                         <Icon icon={statusConfig.icon} className="w-4 h-4 mr-1" />
-                        {statusConfig.label}
+                        {order.orderStatus}
                     </div>
                 </div>
 
@@ -91,7 +91,7 @@ export default function Orders() {
     const [activeTab, setActiveTab] = useState<'ready' | 'queued'>('ready');
 
     const readyOrders = orders.filter(order => order.orderStatus === "Ready");
-    const queuedOrders = orders.filter(order => order.orderStatus === "Queued");
+    const queuedOrders = orders.filter(order => order.orderStatus === "Queued" || order.orderStatus === "In Progress" || order.orderStatus === "Pending");
 
     useEffect(()=>{
         const fetchOrders = async () => {

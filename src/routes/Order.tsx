@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import IOrder from "../features/order/IOrder";
 import api from "../utils/api";
 import { Icon } from "@iconify/react";
+import AuthCodeInput from "../features/2FA/TwoFA";
 
 export default function Order(){
 
@@ -64,6 +65,31 @@ export default function Order(){
             console.log("Order cannot be cancelled as it is being prepared mf");
         }
     };
+
+    const handleAuthCodeSubmit = async (code: string) => {
+        try {
+            const res = await api.put('/BranchAttendance/confirm-table', {
+                branchId: order?.branchId,
+                orderId: order?.orderId,
+                tableNumber: order?.tableNumber,
+                authCode: code
+            });
+
+            if (res.status === 200) {
+                const response = await api(`/Order/detailed/${orderId}`);
+                setOrder(response.data);
+            }
+        }
+        catch(err){
+            console.error("Error submitting auth code:", err);
+        }
+    };
+
+    if (order?.orderStatus === "Pending") {
+        return (
+            <AuthCodeInput onSubmit={handleAuthCodeSubmit} />
+        )
+    }
 
     return (
         <div className="min-h-screen bg-bg-secondary p-4 md:p-6">

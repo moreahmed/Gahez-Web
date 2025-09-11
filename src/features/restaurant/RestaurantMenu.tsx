@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import api from "../../utils/api";
 import IMenuItem from "../../interfaces/IMenuItem";
 import FileService from "../../services/fileService";
@@ -10,6 +10,8 @@ export default function RestaurantMenu() {
     const [menuItems, setMenuItems] = useState<IMenuItem[]>([]);
     const [categories, setCategories] = useState<string[]>([]);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+    const [searchParams] = useSearchParams();
+    const tableParam = searchParams.get("table");
 
     useEffect(() => {
         const fetchMenuItems = async () => {
@@ -101,7 +103,7 @@ export default function RestaurantMenu() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {menuItems.filter(item => item.category === selectedCategory || selectedCategory === null).map(item => (
                     <Link
-                        to={`/item/${item.id}`}
+                        to={`/item/${item.id}${tableParam ? `?table=${tableParam}` : ''}`}
                         className="border rounded-lg overflow-hidden hover:shadow-shadow-lg transition-transition duration-200 bg-bg-primary border-border-light" 
                         key={item.id}
                     >
