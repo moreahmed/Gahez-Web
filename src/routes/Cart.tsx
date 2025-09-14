@@ -136,7 +136,7 @@ export default function Cart(){
                         {/* Add More Items Button */}
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-4 md:p-6">
                             <Link 
-                                to={`/branch/${branchId}`}
+                                to={`/branch/${branchId}?${tableParam ? `table=${tableParam}` : ''}`}
                                 className="w-full flex items-center justify-center space-x-2 bg-bg-secondary text-text-primary border border-border-light py-3 md:py-4 rounded-lg font-medium text-base md:text-lg hover:bg-color-primary hover:text-white hover:border-color-primary transition-all duration-200"
                             >
                                 <Icon icon="mdi:plus-circle-outline" className="w-5 h-5" />
