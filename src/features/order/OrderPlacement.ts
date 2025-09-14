@@ -11,7 +11,7 @@ export default class OrderPlacement {
     constructor(
         branchId: string,
         customerId: string,
-        items: { itemId: string; quantity: number; price: number }[],
+        items: { itemId: string; quantity: number; price: number; customizations: any[] }[],
         paymentMethod: string,
         orderType: number,
         latitude: number,

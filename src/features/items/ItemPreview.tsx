@@ -7,6 +7,7 @@ import { Icon } from "@iconify/react";
 import { useCart } from "../cart/CartContext";
 import { useBranch } from "../restaurant/BranchContext";
 import CartItem from "../../interfaces/ICartItem";
+import ItemCustomizations from "../customizations/ItemCustomizations";
 
 export default function ItemPreview(){
     
@@ -15,6 +16,7 @@ export default function ItemPreview(){
     const [itemInCart, setItemInCart] = useState<boolean>(false);
     const { selectedBranchId } = useBranch();
     const { carts, addToCart, updateCartItemQuantity, lookForItem } = useCart();
+    const [customizations, setCustomizations] = useState<any[]>([]);
 
     const [searchParams] = useSearchParams();
     const tableParam = searchParams.get("table");
@@ -43,7 +45,8 @@ export default function ItemPreview(){
 
     const handleAddToCart = () => {
         if (item && selectedBranchId && !itemInCart) {
-            const cartItem = new CartItem(item.id, item, "", 1);
+            const cartItem = new CartItem(item.id, item, "", 1, customizations);
+            console.log("Adding to cart:", cartItem);
             addToCart(selectedBranchId, cartItem);
             setItemInCart(true);
         }
@@ -62,6 +65,10 @@ export default function ItemPreview(){
                 setItemInCart(false);
             }
         }
+    }
+
+    const handleCustomizationsChange = (customizations: any[]) => {
+        setCustomizations(customizations);
     }
 
     return (
@@ -87,6 +94,10 @@ export default function ItemPreview(){
                     <p>Loading item details...</p>
                 </div>
             )}
+
+            <div>
+                <ItemCustomizations itemId={itemId!} handleOnChange={handleCustomizationsChange} />
+            </div>
 
             <div className="bg-primary w-full mt-4 bg-color-primary text-text-white rounded-sm overflow-hidden">
 
