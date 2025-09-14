@@ -5,11 +5,13 @@ export default class CartItem {
     item: IMenuItem;
     comment: string;
     quantity: number;
+    customizations: any[];
 
-    constructor(itemId: string, item: IMenuItem, comment: string, quantity: number) {
+    constructor(itemId: string, item: IMenuItem, comment: string, quantity: number, customizations: any[] = []) {
         this.itemId = itemId;
         this.item = item;
         this.comment = comment;
         this.quantity = quantity;
+        this.customizations = customizations;
     }
 }

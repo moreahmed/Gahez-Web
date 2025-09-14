@@ -167,7 +167,8 @@ export default function CheckoutForm() {
             carts[branchId].cartItems.map(item => ({
                 itemId: item.item.id,
                 quantity: item.quantity,
-                price: item.item.price
+                price: item.item.price,
+                customizations: item.customizations
             })),
             formProps.paymentMethod.value,
             tableParam ? OrderType.DineIn : parseInt(formProps.orderType.value),
@@ -175,6 +176,8 @@ export default function CheckoutForm() {
             userLocation!.lng,
             tables > 0 && tableParam ? parseInt(tableParam, 10) : undefined,
         );
+
+        console.log(orderPlacement);
 
         try {
             setAuthToken(token!);
