@@ -58,7 +58,7 @@ export default function ItemCustomizations({ itemId, handleOnChange }:
                                             htmlFor={inputId}
                                             className="block px-4 py-2 rounded-full border border-primary text-primary font-medium cursor-pointer transition-all duration-150
                                                 bg-white peer-checked:bg-primary peer-checked:text-white peer-checked:shadow-md
-                                                hover:bg-primary/10 hover:border-primary"
+                                                hover:bg-primary/10 hover:border-primary hover:text-primary"
                                         >
                                             <span>{choice.value}</span>
                                             {choice.deltaPrice !== undefined && choice.deltaPrice !== 0 && (
