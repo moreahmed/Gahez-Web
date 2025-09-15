@@ -351,7 +351,7 @@ export default function Order(){
                         </div>
 
                         {/* Cancel Order Button */}
-                        {order?.orderStatus === "queued" && (
+                        {(order?.orderStatus === "queued" || order?.orderStatus === "pending") && (
                             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                                 <button 
                                     type="button"
@@ -361,7 +361,7 @@ export default function Order(){
                                     Cancel Order
                                 </button>
                             </div>
-                        )}
+                        )}``
                     </div>
                 ) : (
                     <div className="text-center py-16">
