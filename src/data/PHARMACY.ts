@@ -1,0 +1,1 @@
+export const PHARMACY_ID : string = import.meta.env.VITE_PHARMACY_ID || "1";

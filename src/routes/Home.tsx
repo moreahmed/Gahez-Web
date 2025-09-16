@@ -4,20 +4,18 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../features/auth/AuthContext";
 import { useCart } from "../features/cart/CartContext";
 import IOrder from "../features/order/IOrder";
-import IBranch from "../features/branch/IBranch";
 import api, { setAuthToken } from "../utils/api";
+import UserProfile from "../features/auth/UserProfile";
+import { PHARMACY_ID } from "../data/PHARMACY";
 
 export default function Home(){
     const { user, token, isAuthenticated } = useAuth();
     const { carts } = useCart();
     const [activeOrders, setActiveOrders] = useState<IOrder[]>([]);
     const [recentOrders, setRecentOrders] = useState<IOrder[]>([]);
-    const [branches, setBranches] = useState<IBranch[]>([]);
     const [loading, setLoading] = useState(true);
-    const [branchesLoading, setBranchesLoading] = useState(false);
-    const [activeTab, setActiveTab] = useState<'orders' | 'branches' | 'profile'>('orders');
+    const [activeTab, setActiveTab] = useState<'orders' | 'profile'>('orders');
 
-    // Calculate total cart items across all branches
     const getTotalCartItems = () => {
         return Object.values(carts).reduce((total, branchCart) => {
             return total + branchCart.cartItems.reduce((branchTotal, item) => branchTotal + item.quantity, 0);
@@ -25,7 +23,7 @@ export default function Home(){
     };
 
     useEffect(() => {
-        if (isAuthenticated && user && token) {
+        if (isAuthenticated()) {
             fetchUserOrders();
         } else {
             setLoading(false);
@@ -33,9 +31,6 @@ export default function Home(){
     }, [isAuthenticated, user, token]);
 
     useEffect(() => {
-        if (activeTab === 'branches' && branches.length === 0) {
-            fetchBranches();
-        }
     }, [activeTab]);
 
     const fetchUserOrders = async () => {
@@ -61,22 +56,7 @@ export default function Home(){
         }
     };
 
-    const fetchBranches = async () => {
-        try {
-            setBranchesLoading(true);
-            const response = await api.get('/Branch/all');
-            if (response.status === 200) {
-                const branchesData = response.data as IBranch[];
-                setBranches(branchesData);
-            }
-        } catch (error) {
-            console.error("Error fetching branches:", error);
-        } finally {
-            setBranchesLoading(false);
-        }
-    };
-
-    if (!isAuthenticated) {
+    if (!isAuthenticated()) {
         // Not logged in - show welcome screen
         return (
             <div className="min-h-screen bg-bg-secondary">
@@ -84,12 +64,12 @@ export default function Home(){
                 <header className="bg-bg-card border-b border-border-light shadow-shadow-sm">
                     <div className="max-w-6xl mx-auto px-4 py-4">
                         <div className="flex items-center justify-between">
-                            <div className="flex items-center">
+                            <div className="flex items-center gap-2">
                                 <div className="w-10 h-10 ">
-                                    <img src="/logo.png" alt="MediStore Logo" className="w-full h-full object-contain" />
+                                    <img src="/logo.png" alt="Green City Med Logo" className="w-full h-full object-contain" />
                                 </div>
                                 <div>
-                                    <h1 className="text-xl font-bold text-color-primary font-heading">MediStore</h1>
+                                    <h1 className="text-xl font-bold text-color-primary font-heading">Green City Med</h1>
                                     <p className="text-xs text-text-muted">Online Pharmacy System</p>
                                 </div>
                             </div>
@@ -108,10 +88,10 @@ export default function Home(){
                     <div className="w-24 h-24 bg-gradient-to-r from-primary to-primary-light rounded-full flex items-center justify-center mx-auto mb-6">
                         <Icon icon="icon-park-solid:medicine-bottle" className="w-12 h-12 text-white" />
                     </div>
-                    <h1 className="text-4xl font-bold text-text-primary font-heading mb-4">
-                        Welcome to MediStore
+                    <h1 className="text-3xl font-bold text-text-primary font-heading mb-4">
+                        Welcome to Green City Med
                     </h1>
-                    <p className="text-xl text-text-secondary mb-8 max-w-2xl mx-auto">
+                    <p className="text-md text-text-secondary mb-8 max-w-2xl mx-auto">
                         Your trusted online pharmacy. Sign in to order medications, health products, and track your deliveries.
                     </p>
                     
@@ -157,7 +137,7 @@ export default function Home(){
                                 <img src="/logo.png" alt="MediStore Logo" className="w-full h-full object-contain" />
                             </div>
                             <div>
-                                <h1 className="text-xl font-bold text-color-primary font-heading">MediStore</h1>
+                                <h1 className="text-xl font-bold text-color-primary font-heading">Green City Med</h1>
                                 <p className="text-xs text-text-muted">Welcome back, {user?.email.split('@')[0]}</p>
                             </div>
                         </div>
@@ -178,7 +158,7 @@ export default function Home(){
                 </div>
 
                 {/* Quick Actions */}
-                <div className="flex flex-col sm:flex-row items-center gap-4 mb-8">
+                <div className="flex flex-col sm:flex-row items-center gap-2 mb-8">
                     <Link 
                         to="/cart-overview" 
                         className="relative flex items-center justify-center px-6 py-3 bg-bg-card border-2 border-border-light text-text-primary rounded-lg hover:bg-primary hover:text-white hover:border-primary transition-all duration-200 w-full sm:w-auto"
@@ -191,6 +171,12 @@ export default function Home(){
                                 {getTotalCartItems()}
                             </span>
                         )}
+                    </Link>
+                    
+
+                    <Link to={`/pharmacy/${PHARMACY_ID}`} className="relative flex items-center justify-center px-6 py-3 bg-bg-card border-2 border-border-light text-text-primary rounded-lg hover:bg-primary hover:text-white hover:border-primary transition-all duration-200 w-full sm:w-auto">
+                        <Icon icon="mdi:store" className="w-5 h-5 mr-2" />
+                        View Store
                     </Link>
                 </div>
 
@@ -235,18 +221,7 @@ export default function Home(){
                         <span className="hidden sm:inline ml-1 truncate">My Orders</span>
                         <span className="sm:hidden ml-1 truncate">Orders</span>
                     </button>
-                    <button
-                        onClick={() => setActiveTab('branches')}
-                        className={`flex-1 flex items-center justify-center px-2 sm:px-4 py-3 rounded-lg font-medium text-xs sm:text-sm transition-all duration-200 min-w-0 ${
-                            activeTab === 'branches'
-                                ? 'bg-primary text-white shadow-sm'
-                                : 'text-text-secondary hover:text-primary hover:bg-bg-secondary'
-                        }`}
-                    >
-                        <Icon icon="icon-park-solid:pharmacy" className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2 flex-shrink-0" />
-                        <span className="hidden sm:inline ml-1 truncate">Pharmacies</span>
-                        <span className="sm:hidden ml-1 truncate">Stores</span>
-                    </button>
+
                     <button
                         onClick={() => setActiveTab('profile')}
                         className={`flex-1 flex items-center justify-center px-2 sm:px-4 py-3 rounded-lg font-medium text-xs sm:text-sm transition-all duration-200 min-w-0 ${
@@ -338,7 +313,7 @@ export default function Home(){
                         </div>
                     )}
 
-                    {activeTab === 'branches' && (
+                    {/* {activeTab === 'branches' && (
                         <div className="space-y-6">
                             {branchesLoading ? (
                                 <div className="text-center py-12">
@@ -367,34 +342,11 @@ export default function Home(){
                                 </>
                             )}
                         </div>
-                    )}
+                    )} */}
 
                     {activeTab === 'profile' && (
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-8">
-                            <div className="text-center">
-                                <div className="w-20 h-20 bg-color-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <Icon icon="mdi:account" className="w-10 h-10 text-color-primary" />
-                                </div>
-                                <h2 className="text-2xl font-bold text-text-primary mb-2">Your Profile</h2>
-                                <p className="text-text-secondary mb-6">{user?.email}</p>
-                                
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
-                                    <div className="bg-bg-secondary rounded-lg p-4">
-                                        <div className="flex items-center mb-2">
-                                            <Icon icon="mdi:email" className="w-5 h-5 text-color-primary mr-2" />
-                                            <span className="font-medium text-text-primary">Email</span>
-                                        </div>
-                                        <p className="text-text-secondary">{user?.email}</p>
-                                    </div>
-                                    <div className="bg-bg-secondary rounded-lg p-4">
-                                        <div className="flex items-center mb-2">
-                                            <Icon icon="mdi:account-circle" className="w-5 h-5 text-color-primary mr-2" />
-                                            <span className="font-medium text-text-primary">Account Type</span>
-                                        </div>
-                                        <p className="text-text-secondary">Customer</p>
-                                    </div>
-                                </div>
-                            </div>
+                            <UserProfile user={user!} />
                         </div>
                     )}
                 </div>
@@ -473,53 +425,53 @@ function OrderCard({ order, showStatus }: { order: IOrder; showStatus: boolean }
 }
 
 // Branch Card Component for Pharmacies Tab
-function BranchCard({ branch }: { branch: IBranch }) {
-    return (
-        <Link to={`/branch/${branch.branchId}`} className="block">
-            <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6 hover:shadow-shadow-lg transition-shadow duration-200">
+// function BranchCard({ branch }: { branch: IBranch }) {
+//     return (
+//         <Link to={`/branch/${branch.branchId}`} className="block">
+//             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6 hover:shadow-shadow-lg transition-shadow duration-200">
                 
-                {/* Branch Header */}
-                <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center flex-1">
-                        <div className="w-12 h-12 bg-color-primary bg-opacity-10 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
-                            <Icon icon="icon-park-solid:pharmacy" className="w-6 h-6 text-color-primary" />
-                        </div>
-                        <div className="min-w-0">
-                            <h3 className="text-lg font-bold text-text-primary truncate">
-                                {branch.restaurantName}
-                            </h3>
-                            <div className="flex items-center mt-1">
-                                <div className={`w-2 h-2 rounded-full mr-2 ${branch.isOpen ? 'bg-green-500' : 'bg-red-500'}`}></div>
-                                <span className={`text-sm font-medium ${branch.isOpen ? 'text-green-600' : 'text-red-600'}`}>
-                                    {branch.isOpen ? 'Open' : 'Closed'}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+//                 {/* Branch Header */}
+//                 <div className="flex items-start justify-between mb-4">
+//                     <div className="flex items-center flex-1">
+//                         <div className="w-12 h-12 bg-color-primary bg-opacity-10 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+//                             <Icon icon="icon-park-solid:pharmacy" className="w-6 h-6 text-color-primary" />
+//                         </div>
+//                         <div className="min-w-0">
+//                             <h3 className="text-lg font-bold text-text-primary truncate">
+//                                 {branch.restaurantName}
+//                             </h3>
+//                             <div className="flex items-center mt-1">
+//                                 <div className={`w-2 h-2 rounded-full mr-2 ${branch.isOpen ? 'bg-green-500' : 'bg-red-500'}`}></div>
+//                                 <span className={`text-sm font-medium ${branch.isOpen ? 'text-green-600' : 'text-red-600'}`}>
+//                                     {branch.isOpen ? 'Open' : 'Closed'}
+//                                 </span>
+//                             </div>
+//                         </div>
+//                     </div>
+//                 </div>
 
-                {/* Branch Info */}
-                <div className="space-y-2 text-sm">
-                    <div className="flex items-start text-text-secondary">
-                        <Icon icon="mdi:map-marker" className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
-                        <span className="line-clamp-2">{branch.branchAddress}</span>
-                    </div>
-                    <div className="flex items-center text-text-secondary">
-                        <Icon icon="mdi:phone" className="w-4 h-4 mr-2 flex-shrink-0" />
-                        <span>{branch.branchPhoneNumber}</span>
-                    </div>
-                </div>
+//                 {/* Branch Info */}
+//                 <div className="space-y-2 text-sm">
+//                     <div className="flex items-start text-text-secondary">
+//                         <Icon icon="mdi:map-marker" className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
+//                         <span className="line-clamp-2">{branch.branchAddress}</span>
+//                     </div>
+//                     <div className="flex items-center text-text-secondary">
+//                         <Icon icon="mdi:phone" className="w-4 h-4 mr-2 flex-shrink-0" />
+//                         <span>{branch.branchPhoneNumber}</span>
+//                     </div>
+//                 </div>
 
-                {/* Action Button */}
-                <div className="mt-4 pt-4 border-t border-border-light">
-                    <div className="flex items-center justify-between">
-                        <span className="text-sm text-text-secondary">
-                            Tap to view products
-                        </span>
-                        <Icon icon="mdi:arrow-right" className="w-5 h-5 text-color-primary" />
-                    </div>
-                </div>
-            </div>
-        </Link>
-    );
-}
+//                 {/* Action Button */}
+//                 <div className="mt-4 pt-4 border-t border-border-light">
+//                     <div className="flex items-center justify-between">
+//                         <span className="text-sm text-text-secondary">
+//                             Tap to view products
+//                         </span>
+//                         <Icon icon="mdi:arrow-right" className="w-5 h-5 text-color-primary" />
+//                     </div>
+//                 </div>
+//             </div>
+//         </Link>
+//     );
+// }

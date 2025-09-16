@@ -4,8 +4,9 @@ import IMenuItem from "../../interfaces/IMenuItem";
 import api from "../../utils/api";
 import { Icon } from "@iconify/react";
 import { useCart } from "../cart/CartContext";
-import { useBranch } from "../restaurant/BranchContext";
+import { useBranch } from "../pharmacy/PharmacyContext";
 import CartItem from "../../interfaces/ICartItem";
+import FileService from "../../services/fileService";
 
 export default function ItemPreview(){
     
@@ -23,11 +24,13 @@ export default function ItemPreview(){
                 return;
             }
 
-            // Using placeholder image for medicine
-            const itemData = {
-                ...response.data,
-                image: `https://placehold.co/600x400/e2e8f0/0E7490?text=${encodeURIComponent(response.data.name)}`
-            };
+            const itemData: IMenuItem = response.data;
+            try {
+                const url = await FileService.getPresignedUrl(itemData.imageUrl);
+                itemData.image = url;
+            } catch {
+                itemData.image = `https://placehold.co/600x400/e2e8f0/0E7490?text=Medicine+${itemData.subCategory}`;
+            }
 
             setItem(itemData);
         };
@@ -79,7 +82,6 @@ export default function ItemPreview(){
                     <p className="text-text-secondary mb-4">{item.description}</p>
                     <p className="text-lg font-semibold text-color-primary">Price: {item.price.toFixed(2)} L.E</p>
                     <p className="text-sm text-text-secondary mt-2">Category: {item.category}</p>
-                    <p className="text-sm text-text-secondary mt-2">Processing Time: {item.preparationTime} minutes</p>
                 </div>
             ) : (
                 <div className="text-center text-text-secondary">

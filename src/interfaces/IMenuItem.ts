@@ -4,7 +4,9 @@ export default interface IMenuItem {
     description: string;
     price: number;
     category: string;
+    subCategory?: string;
     imageUrl: string;
-    image: string;
-    preparationTime: number;
+    tags?: string;
+    image?: string;
+    isAvailable: boolean;
 }

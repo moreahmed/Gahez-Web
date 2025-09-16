@@ -2,10 +2,10 @@ import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom'
 import './App.css'
 import { AuthProvider } from './features/auth/AuthContext'
 import Login from './routes/Login'
-import BranchPage from './routes/Branch'
+import PharmacyPage from './routes/Pharmacy'
 import ProtectedRoute from './features/auth/ProtectedRoute'
 import Item from './routes/Item'
-import { BranchProvider } from './features/restaurant/BranchContext'
+import { BranchProvider } from './features/pharmacy/PharmacyContext'
 import { CartProvider } from './features/cart/CartContext'
 import Cart from './routes/Cart'
 import CartOverview from './routes/CartOverview'
@@ -37,17 +37,16 @@ function App() {
 
               <Route element={<BranchProvider><Outlet /></BranchProvider>}>
 
-              
-                <Route path="/branch/:branchId" element={<BranchPage />} />
+                <Route path="/pharmacy/:pharmacyId" element={<PharmacyPage />} />
                 <Route path='/item/:itemId' element={
                   <Item />
                 } />
 
-                <Route path="/cart/:branchId" element={
+                <Route path="/cart/:pharmacyId" element={
                   <Cart />
                 } />
 
-                <Route path="/checkout/:branchId" element={
+                <Route path="/checkout/:pharmacyId" element={
                   <ProtectedRoute>
                     <Checkout />
                   </ProtectedRoute>
