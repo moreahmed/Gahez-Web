@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import api from "../../utils/api";
 import IMenuItem from "../../interfaces/IMenuItem";
 import FileService from "../../services/fileService";
@@ -10,11 +10,14 @@ export default function PharmacyMenu() {
     const [menuItems, setMenuItems] = useState<IMenuItem[]>([]);
     const [categories, setCategories] = useState<string[]>([]);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+    const [searchParams] = useSearchParams(window.location.search);
+    const categoryParam = searchParams.get("category");
 
     useEffect(() => {
         const fetchMenuItems = async () => {
             try {
-                const itemResponse = await api.get<IMenuItem[]>(`/Item/pharmacy/${pharmacyId}`);
+                if (!pharmacyId) return;
+                const itemResponse = await api.get<IMenuItem[]>(`/Item/list/${pharmacyId}/${categoryParam}`);
 
                 const updatedMenuItems = await Promise.all(
                     itemResponse.data.map(async item => {

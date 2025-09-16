@@ -7,6 +7,7 @@ import IOrder from "../features/order/IOrder";
 import api, { setAuthToken } from "../utils/api";
 import UserProfile from "../features/auth/UserProfile";
 import { PHARMACY_ID } from "../data/PHARMACY";
+import ICategory from "../interfaces/ICategory";
 
 export default function Home(){
     const { user, token, isAuthenticated } = useAuth();
@@ -14,13 +15,29 @@ export default function Home(){
     const [activeOrders, setActiveOrders] = useState<IOrder[]>([]);
     const [recentOrders, setRecentOrders] = useState<IOrder[]>([]);
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState<'orders' | 'profile'>('orders');
+    const [activeTab, setActiveTab] = useState<'orders' | 'profile' | 'categories'>('orders');
+    const [mainCategories, setMainCategories] = useState<ICategory[]>([]);
 
     const getTotalCartItems = () => {
         return Object.values(carts).reduce((total, branchCart) => {
             return total + branchCart.cartItems.reduce((branchTotal, item) => branchTotal + item.quantity, 0);
         }, 0);
     };
+
+    const fetchMainCategories = async () => {
+        try {
+            const response = await api.get('/Pharmacy/main-categories/' + PHARMACY_ID);
+            if (response.status === 200) {
+                setMainCategories(response.data);
+            }
+        } catch (error) {
+            console.error("Error fetching main categories:", error);
+        }
+    };
+
+    useEffect(()=>{
+        fetchMainCategories();
+    }, [])
 
     useEffect(() => {
         if (isAuthenticated()) {
@@ -56,76 +73,8 @@ export default function Home(){
         }
     };
 
-    if (!isAuthenticated()) {
-        // Not logged in - show welcome screen
-        return (
-            <div className="min-h-screen bg-bg-secondary">
-                {/* Simple Header */}
-                <header className="bg-bg-card border-b border-border-light shadow-shadow-sm">
-                    <div className="max-w-6xl mx-auto px-4 py-4">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <div className="w-10 h-10 ">
-                                    <img src="/logo.png" alt="Green City Med Logo" className="w-full h-full object-contain" />
-                                </div>
-                                <div>
-                                    <h1 className="text-xl font-bold text-color-primary font-heading">Green City Med</h1>
-                                    <p className="text-xs text-text-muted">Online Pharmacy System</p>
-                                </div>
-                            </div>
-                            <Link 
-                                to="/login" 
-                                className="bg-color-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-primary-light transition-colors duration-200"
-                            >
-                                Sign In
-                            </Link>
-                        </div>
-                    </div>
-                </header>
 
-                {/* Welcome Content */}
-                <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-                    <div className="w-24 h-24 bg-gradient-to-r from-primary to-primary-light rounded-full flex items-center justify-center mx-auto mb-6">
-                        <Icon icon="icon-park-solid:medicine-bottle" className="w-12 h-12 text-white" />
-                    </div>
-                    <h1 className="text-3xl font-bold text-text-primary font-heading mb-4">
-                        Welcome to Green City Med
-                    </h1>
-                    <p className="text-md text-text-secondary mb-8 max-w-2xl mx-auto">
-                        Your trusted online pharmacy. Sign in to order medications, health products, and track your deliveries.
-                    </p>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-                        <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
-                            <Icon icon="medical-icon:medicine" className="w-12 h-12 text-primary mx-auto mb-4" />
-                            <h3 className="text-lg font-bold text-text-primary mb-2">Order Medicines</h3>
-                            <p className="text-text-secondary text-sm">Browse our catalog and place orders for your prescriptions</p>
-                        </div>
-                        <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
-                            <Icon icon="mdi:clock-outline" className="w-12 h-12 text-primary mx-auto mb-4" />
-                            <h3 className="text-lg font-bold text-text-primary mb-2">Track Orders</h3>
-                            <p className="text-text-secondary text-sm">Real-time updates on your medication orders and delivery</p>
-                        </div>
-                        <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
-                            <Icon icon="mdi:heart" className="w-12 h-12 text-primary mx-auto mb-4" />
-                            <h3 className="text-lg font-bold text-text-primary mb-2">Health Products</h3>
-                            <p className="text-text-secondary text-sm">Shop for vitamins, supplements, and health essentials</p>
-                        </div>
-                    </div>
 
-                    <Link 
-                        to="/login" 
-                        className="inline-flex items-center px-8 py-4 bg-primary text-white font-semibold rounded-xl hover:bg-primary-light transform hover:-translate-y-1 transition-all duration-200 shadow-lg"
-                    >
-                        <Icon icon="mdi:login" className="w-5 h-5 mr-2" />
-                        Get Started
-                    </Link>
-                </div>
-            </div>
-        );
-    }
-
-    // Logged in - show customer dashboard
     return (
         <div className="min-h-screen bg-bg-secondary">
             {/* Header */}
@@ -150,10 +99,10 @@ export default function Home(){
                 {/* Welcome Section */}
                 <div className="mb-8">
                     <h1 className="text-3xl font-bold text-text-primary font-heading mb-2">
-                        Good {getTimeOfDay()}, {user?.email.split('@')[0]}!
+                        Good {getTimeOfDay()}{isAuthenticated() && user ? `, ${user.email.split('@')[0]}!` : '!' }
                     </h1>
                     <p className="text-text-secondary">
-                        Here's what's happening with your medication orders
+                        Welcome to Green City Med. {isAuthenticated() ? "Here's what's happening with your medication orders" : "Sign in to view your orders and profile."}
                     </p>
                 </div>
 
@@ -172,16 +121,10 @@ export default function Home(){
                             </span>
                         )}
                     </Link>
-                    
-
-                    <Link to={`/pharmacy/${PHARMACY_ID}`} className="relative flex items-center justify-center px-6 py-3 bg-bg-card border-2 border-border-light text-text-primary rounded-lg hover:bg-primary hover:text-white hover:border-primary transition-all duration-200 w-full sm:w-auto">
-                        <Icon icon="mdi:store" className="w-5 h-5 mr-2" />
-                        View Store
-                    </Link>
                 </div>
 
                 {/* Active Orders Alert */}
-                {activeOrders.length > 0 && (
+                {isAuthenticated() && activeOrders.length > 0 && (
                     <div className="mb-6">
                         <div className="bg-gradient-to-r from-primary to-primary-light rounded-xl p-6 text-white">
                             <div className="flex flex-col items-center justify-between gap-2">
@@ -222,6 +165,13 @@ export default function Home(){
                         <span className="sm:hidden ml-1 truncate">Orders</span>
                     </button>
 
+                    {/* Get main categories */}
+                    <button onClick={() => setActiveTab('categories')} className={`flex-1 flex items-center justify-center px-2 sm:px-4 py-3 rounded-lg font-medium text-xs sm:text-sm transition-all duration-200 min-w-0 ${activeTab === 'categories' ? 'bg-primary text-white shadow-sm' : 'text-text-secondary hover:text-primary hover:bg-bg-secondary'}`}>
+                        <Icon icon="streamline-ultimate:medicine-search-4-bold" className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2 flex-shrink-0" />
+                        <span className="hidden sm:inline ml-1 truncate">Categories</span>
+                        <span className="sm:hidden ml-1 truncate">Items</span>
+                    </button>
+
                     <button
                         onClick={() => setActiveTab('profile')}
                         className={`flex-1 flex items-center justify-center px-2 sm:px-4 py-3 rounded-lg font-medium text-xs sm:text-sm transition-all duration-200 min-w-0 ${
@@ -240,7 +190,17 @@ export default function Home(){
                 <div className="min-h-[500px]">
                     {activeTab === 'orders' && (
                         <div className="space-y-6">
-                            {loading ? (
+                            {!isAuthenticated() ? (
+                                <div className="text-center py-12">
+                                    <Icon icon="mdi:login" className="w-16 h-16 text-primary mx-auto mb-4" />
+                                    <h3 className="text-lg font-bold text-text-primary mb-2">Sign in to view your orders</h3>
+                                    <p className="text-text-secondary mb-4">You need to be signed in to see your order history and track your orders.</p>
+                                    <Link to="/login" className="inline-flex items-center px-8 py-4 bg-primary text-white font-semibold rounded-xl hover:bg-primary-light transform hover:-translate-y-1 transition-all duration-200 shadow-lg mt-4">
+                                        <Icon icon="mdi:login" className="w-5 h-5 mr-2" />
+                                        Sign In
+                                    </Link>
+                                </div>
+                            ) : loading ? (
                                 <div className="text-center py-12">
                                     <div className="animate-spin w-16 h-16 border-4 border-color-primary border-t-transparent rounded-full mx-auto mb-4"></div>
                                     <p className="text-text-secondary">Loading your orders...</p>
@@ -313,6 +273,32 @@ export default function Home(){
                         </div>
                     )}
 
+                    {activeTab === 'categories' && (
+                        <div className="space-y-6">
+                            <div className="flex items-center justify-between mb-6">
+                                <h2 className="text-xl font-bold text-text-primary">My Categories</h2>
+                                <Link to="/categories" className="text-sm text-text-secondary hover:text-primary">See All</Link>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {mainCategories.map((category) => (
+                                    <Link 
+                                        key={category.name} 
+                                        to={`/pharmacy/${PHARMACY_ID}?category=${category.name}`}
+                                    >
+                                        <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6 hover:shadow-shadow-lg transition-shadow duration-200 flex items-center">
+                                            <div className="w-12 h-12 bg-color-primary bg-opacity-10 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                                <Icon icon="tabler:category-filled" className="w-6 h-6 text-primary" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <span className="text-lg font-semibold text-text-primary">{category.name}</span>
+                                            </div>
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
                     {/* {activeTab === 'branches' && (
                         <div className="space-y-6">
                             {branchesLoading ? (
@@ -346,7 +332,19 @@ export default function Home(){
 
                     {activeTab === 'profile' && (
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-8">
-                            <UserProfile user={user!} />
+                            {!isAuthenticated() ? (
+                                <div className="text-center py-12">
+                                    <Icon icon="mdi:login" className="w-16 h-16 text-primary mx-auto mb-4" />
+                                    <h3 className="text-lg font-bold text-text-primary mb-2">Sign in to view your profile</h3>
+                                    <p className="text-text-secondary mb-4">You need to be signed in to see your profile information.</p>
+                                    <Link to="/login" className="inline-flex items-center px-8 py-4 bg-primary text-white font-semibold rounded-xl hover:bg-primary-light transform hover:-translate-y-1 transition-all duration-200 shadow-lg mt-4">
+                                        <Icon icon="mdi:login" className="w-5 h-5 mr-2" />
+                                        Sign In
+                                    </Link>
+                                </div>
+                            ) : (
+                                <UserProfile user={user!} />
+                            )}
                         </div>
                     )}
                 </div>
