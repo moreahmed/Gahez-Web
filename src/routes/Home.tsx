@@ -109,7 +109,7 @@ export default function Home(){
                 {/* Quick Actions */}
                 <div className="flex flex-col sm:flex-row items-center gap-2 mb-8">
                     <Link 
-                        to="/cart-overview" 
+                        to={`cart/${PHARMACY_ID}`} 
                         className="relative flex items-center justify-center px-6 py-3 bg-bg-card border-2 border-border-light text-text-primary rounded-lg hover:bg-primary hover:text-white hover:border-primary transition-all duration-200 w-full sm:w-auto"
                         title="View Cart"
                     >
