@@ -7,6 +7,7 @@ import { Icon } from "@iconify/react";
 import { useCart } from "../cart/CartContext";
 import { useBranch } from "../restaurant/BranchContext";
 import CartItem from "../../interfaces/ICartItem";
+import ItemCustomizations from "../customizations/ItemCustomizations";
 
 export default function ItemPreview(){
     
@@ -15,6 +16,7 @@ export default function ItemPreview(){
     const [itemInCart, setItemInCart] = useState<boolean>(false);
     const { selectedBranchId } = useBranch();
     const { carts, addToCart, updateCartItemQuantity, lookForItem } = useCart();
+    const [customizations, setCustomizations] = useState<any[]>([]);
 
     const [searchParams] = useSearchParams();
     const tableParam = searchParams.get("table");
@@ -43,7 +45,8 @@ export default function ItemPreview(){
 
     const handleAddToCart = () => {
         if (item && selectedBranchId && !itemInCart) {
-            const cartItem = new CartItem(item.id, item, "", 1);
+            const cartItem = new CartItem(item.id, item, "", 1, customizations);
+            console.log("Adding to cart:", cartItem);
             addToCart(selectedBranchId, cartItem);
             setItemInCart(true);
         }
@@ -64,19 +67,26 @@ export default function ItemPreview(){
         }
     }
 
+    const handleCustomizationsChange = (customizations: any[]) => {
+        setCustomizations(customizations);
+    }
+
     return (
-
-        <div className=" p-6 ">
-
+        <div className="p-6">
             {/* Cart Button */}
             <Link to={`/cart/${selectedBranchId}${tableParam ? `?table=${tableParam}` : ''}`} className="absolute top-6 right-6 bg-primary text-text-white rounded-full p-2 shadow-lg hover:bg-primary-light transition-colors duration-200">
                 <Icon icon="mynaui:cart-solid" className="text-xl" />
             </Link>
 
             {item ? (
-                <div >
+                <div>
                     <h2 className="text-2xl font-bold mb-6 text-color-primary font-heading">{item.name}</h2>
                     <img src={item.image} alt={item.name} className="w-full h-64 object-cover rounded-lg mb-4" />
+                    {!item.isAvailable && (
+                        <div className="mb-4">
+                            <span className="inline-block bg-red-100 text-red-600 px-3 py-1 rounded-full font-semibold text-sm">Out of Stock</span>
+                        </div>
+                    )}
                     <p className="text-text-secondary mb-4">{item.description}</p>
                     <p className="text-lg font-semibold text-color-primary">Price:{item.price.toFixed(2)} L.E</p>
                     <p className="text-sm text-text-secondary mt-2">Category: {item.category}</p>
@@ -88,9 +98,17 @@ export default function ItemPreview(){
                 </div>
             )}
 
-            <div className="bg-primary w-full mt-4 bg-color-primary text-text-white rounded-sm overflow-hidden">
+            <div>
+                <ItemCustomizations itemId={itemId!} handleOnChange={handleCustomizationsChange} />
+            </div>
 
-                { itemInCart ? (
+            <div className="bg-primary w-full mt-4 bg-color-primary text-text-white rounded-sm overflow-hidden">
+                {item && !item.isAvailable ? (
+                    <button disabled className="w-full h-full px-4 py-3 cursor-not-allowed bg-gray-300 text-gray-500 flex items-center justify-center">
+                        <p>Out of Stock</p>
+                        <Icon icon="mynaui:cart-solid" className="ml-2"/>
+                    </button>
+                ) : itemInCart ? (
                     <div className="flex items-center justify-between px-6 py-3">
                         {/* Change quantity */}
                         <button onClick={() => handleChangeQuantity(-1)}>-</button>
@@ -99,12 +117,11 @@ export default function ItemPreview(){
                     </div>
                 ) : (
                     <button onClick={handleAddToCart} className="flex items-center justify-center gap-2 hover:bg-primary-light transition-all duration-200 w-full h-full px-4 py-3 cursor-pointer">
-                        <p >Add to Cart</p>
+                        <p>Add to Cart</p>
                         <Icon icon="mynaui:cart-solid"/>
                     </button>
                 )}
             </div>
         </div>
-
     )
 }

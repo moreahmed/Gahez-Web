@@ -7,4 +7,5 @@ export default interface IMenuItem {
     imageUrl: string;
     image: string;
     preparationTime: number;
+    isAvailable: boolean;
 }
