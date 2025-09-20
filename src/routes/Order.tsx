@@ -20,6 +20,7 @@ export default function Order(){
         const fetchOrder = async () => {
             try {
                 const response = await api(`/Order/detailed/${orderId}`);
+                console.log("Fetched order:", response.data);
                 setOrder(response.data);
             } catch (error) {
                 console.error("Error fetching order:", error);
@@ -352,7 +353,7 @@ export default function Order(){
                                         <span className="text-lg font-semibold text-text-primary">Total Amount</span>
                                     </div>
                                     <span className="text-2xl font-bold text-color-primary">
-                                        ${order.orderItems.reduce((total, item) => total + (item.item.price * item.quantity), 0).toFixed(2)}
+                                        {order.totalAmount.toFixed(2)} L.E
                                     </span>
                                 </div>
                             </div>
