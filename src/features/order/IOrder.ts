@@ -8,6 +8,7 @@ export default interface IOrder {
     orderType: string;
     orderItems: CartItem[];
     paymentMethod: string;
+    totalAmount: number;
     orderDate: string;
     orderStatus: string;
     redirectUrl?: string;
