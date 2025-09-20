@@ -54,7 +54,7 @@ export default function Order(){
     }, [order]);
 
     const handleCancelOrder = async () => {
-        if (order?.orderStatus === "queued" && orderId) {
+        if ((order?.orderStatus === "Queued" || order?.orderStatus === "Pending") && orderId) {
             try {
                 await api.put(`/Order/cancel/${orderId}`); // Mock API call to cancel the order
                 console.log("Order cancelled successfully");
