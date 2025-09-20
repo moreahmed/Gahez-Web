@@ -9,8 +9,8 @@ export default function Order(){
 
     const { orderId } = useParams<{ orderId: string }>();
     const [order, setOrder] = useState<IOrder | null>(null);
-    const [remainingTime, setRemainingTime] = useState<string | null>(null);
-    const [isOverTime, setIsOverTime] = useState(false);
+    // const [remainingTime, setRemainingTime] = useState<string | null>(null);
+    // const [isOverTime, setIsOverTime] = useState(false);
 
     if (!orderId) {
         return <div>Error: Order ID is missing.</div>;
@@ -37,13 +37,13 @@ export default function Order(){
                 const response = await api(`/Order/branch/${order.branchId}/estimated_time/${orderId}`);
                 const estimatedTime = response.data.estimatedTime;
                 if (estimatedTime !== null) {
-                    if (estimatedTime < 0) {
-                        setRemainingTime("Please wait a little");
-                        setIsOverTime(true);
-                    } else {
-                        setRemainingTime(`${estimatedTime} min`);
-                        setIsOverTime(false);
-                    }
+                    // if (estimatedTime < 0) {
+                    //     setRemainingTime("Please wait a little");
+                    //     setIsOverTime(true);
+                    // } else {
+                    //     setRemainingTime(`${estimatedTime} min`);
+                    //     setIsOverTime(false);
+                    // }
                 }
             } catch (error) {
                 console.error("Error fetching estimated time:", error);
@@ -85,14 +85,8 @@ export default function Order(){
         }
     };
 
-    if (order?.orderStatus === "Pending") {
-        return (
-            <AuthCodeInput onSubmit={handleAuthCodeSubmit} />
-        )
-    }
-
     return (
-        <div className="min-h-screen bg-bg-secondary p-4 md:p-6">
+        <div className="min-h-screen bg-bg-secondary p-5 md:p-6">
             <div className="max-w-4xl mx-auto">
                 
                 {/* Header */}
@@ -109,32 +103,78 @@ export default function Order(){
                     <div className="space-y-6">
                         
                         {/* Estimated Time Card - Special Design */}
-                        <div className={`relative rounded-2xl p-6 text-white shadow-xl overflow-hidden ${
-                            order.orderStatus === "Ready" 
-                                ? "bg-gradient-to-r from-green-500 to-green-400" 
-                                : isOverTime
-                                ? "bg-gradient-to-r from-red-500 to-red-400"
-                                : "bg-gradient-to-r from-primary to-primary-light"
+                        <div className={`relative rounded-2xl p-6 text-white shadow-xl overflow-hidden bg-gradient-to-r ${
+                            order.orderStatus === "Pending" ? "from-gray-400 to-gray-500" :
+                            order.orderStatus === "Queued" ? "from-orange-400 to-accent" :
+                            order.orderStatus === "In Progress" ? "from-primary to-primary-light" :
+                            order.orderStatus === "Ready" ? "from-green-500 to-green-600" : 
+                            order.orderStatus === "Cancelled" ? "from-red-400 to-red-500" :
+                            "from-gray-400 to-gray-500"
                         }`}>
+
                             <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+
                             <div className="absolute bottom-0 left-0 w-24 h-24 bg-white opacity-5 rounded-full -ml-12 -mb-12"></div>
+
                             <div className="relative z-10">
+
                                 <div className="flex items-center mb-2">
                                     <Icon 
-                                        icon={order.orderStatus === "Ready" ? "mdi:check-circle" : 
-                                              isOverTime ? "mdi:alert-circle" : "mdi:clock-time-four-outline"} 
+                                        icon={
+                                            order.orderStatus === "Pending" ? "mdi:clock-outline" :
+                                            order.orderStatus === "Queued" ? "mdi:clipboard-list-outline" :
+                                            order.orderStatus === "In Progress" ? "mdi:chef-hat" :
+                                            order.orderStatus === "Ready" ? "mdi:check-circle" :
+                                            order.orderStatus === "Cancelled" ? "mdi:close-circle-outline" :
+                                              "mdi:clock-time-four-outline"} 
                                         className={`w-6 h-6 mr-3 ${
+                                            order.orderStatus === "Pending" ? "animate-spin" :
+                                            order.orderStatus === "Queued" ? "animate-pulse" :
+                                            order.orderStatus === "In Progress" ? "animate-pulse" :
                                             order.orderStatus === "Ready" ? "animate-bounce" : 
-                                            isOverTime ? "animate-pulse" : "animate-pulse"
+                                            order.orderStatus === "Cancelled" ? "animate-shake" : 
+                                            "animate-pulse"
                                         }`} 
                                     />
                                     <h2 className="text-lg font-semibold">
-                                        {order.orderStatus === "Ready" ? "Order Ready!" : 
-                                         isOverTime ? "Over Estimated Time" : "Estimated Preparation Time"}
+                                        {
+                                            order.orderStatus === "Pending" ? "Waiting to be Confirmed" :
+                                            order.orderStatus === "Queued" ? "Order Queued" :
+                                            order.orderStatus === "In Progress" ? "Order Being Prepared" :
+                                            order.orderStatus === "Ready" ? "Order Ready!" : 
+                                            order.orderStatus === "Cancelled" ? "Order Cancelled" :
+                                            "Order Status Unknown"
+                                        }
                                     </h2>
                                 </div>
+
                                 <div className="flex items-center">
-                                    {order.orderStatus === "Ready" ? (
+                                    {
+                                        order.orderStatus === "Pending" ? (
+                                        <div className="flex items-center">
+                                            <span className="text-3xl font-bold mr-3">Pending</span>
+                                            <div className="flex items-center text-sm opacity-90">
+                                                <Icon icon="mdi:clock-alert" className="w-5 h-5 mr-2 animate-pulse" />
+                                                Waiting for confirmation
+                                            </div>
+                                        </div>
+                                    ) : order.orderStatus === "Queued" ? (
+                                        <div className="flex items-center">
+                                            <span className="text-3xl font-bold mr-3">Queued</span>
+                                            <div className="flex items-center text-sm opacity-90">
+                                                <Icon icon="mdi:clock-alert" className="w-5 h-5 mr-2 animate-pulse" />
+                                                Waiting in line
+                                            </div>
+                                        </div>
+                                    ) : order.orderStatus === "In Progress" ? (
+                                        <div className="flex items-center">
+                                            <span className="text-3xl font-bold mr-3">In Progress</span>
+                                            <div className="flex items-center text-sm opacity-90">
+                                                <Icon icon="mdi:chef-hat" className="w-5 h-5 mr-2 animate-pulse" />
+                                                Preparing your order
+                                            </div>
+                                        </div>
+                                    ) : order.orderStatus === "Ready" ? (
                                         <div className="flex items-center">
                                             <span className="text-3xl font-bold mr-3">Ready</span>
                                             <div className="flex items-center text-sm opacity-90">
@@ -142,30 +182,32 @@ export default function Order(){
                                                 Pick up your order now!
                                             </div>
                                         </div>
-                                    ) : isOverTime ? (
+                                    )
+                                    : order.orderStatus === "Cancelled" ? (
                                         <div className="flex items-center">
-                                            <span className="text-xl font-bold mr-3">{remainingTime}</span>
+                                            <span className="text-3xl font-bold mr-3">Cancelled</span>
                                             <div className="flex items-center text-sm opacity-90">
-                                                <Icon icon="mdi:clock-alert" className="w-5 h-5 mr-2 animate-pulse" />
-                                                Still being prepared
+                                                <Icon icon="mdi:cancel" className="w-5 h-5 mr-2 animate-pulse" />
+                                                Your order has been cancelled.
                                             </div>
                                         </div>
                                     ) : (
                                         <>
-                                            <span className="text-3xl font-bold mr-2">
+                                            {/* <span className="text-3xl font-bold mr-2">
                                                 {remainingTime || "..."}
-                                            </span>
-                                            {remainingTime && (
-                                                <div className="flex items-center text-sm opacity-90">
-                                                    <Icon icon="mdi:timer-sand" className="w-4 h-4 mr-1 animate-spin" style={{animationDuration: '3s'}} />
-                                                    Being prepared
-                                                </div>
-                                            )}
+                                            </span> */}
+                                            <span className="text-3xl font-bold mr-3">Unknown Status</span>
                                         </>
                                     )}
                                 </div>
                             </div>
                         </div>
+
+                        {order?.orderStatus === "Pending" && 
+                            <div>
+                                <AuthCodeInput onSubmit={handleAuthCodeSubmit} />
+                            </div>
+                        }
 
                         {/* Order Status Card */}
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
@@ -351,7 +393,7 @@ export default function Order(){
                         </div>
 
                         {/* Cancel Order Button */}
-                        {(order?.orderStatus === "queued" || order?.orderStatus === "pending") && (
+                        {(order?.orderStatus === "Queued" || order?.orderStatus === "Pending") && (
                             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                                 <button 
                                     type="button"
@@ -361,7 +403,7 @@ export default function Order(){
                                     Cancel Order
                                 </button>
                             </div>
-                        )}``
+                        )}
                     </div>
                 ) : (
                     <div className="text-center py-16">

@@ -194,6 +194,7 @@ export default function CheckoutForm() {
             }
         } catch (error) {
             console.error("Error placing order:", error);
+            return;
         }
 
         clearCart(branchId);

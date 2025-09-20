@@ -35,55 +35,52 @@ const AuthCodeInput: React.FC<{ onSubmit: (code: string) => void }> = ({ onSubmi
   };
 
   return (
-    <div className="min-h-screen bg-bg-secondary px-4 pt-8">
-      <div className="max-w-md mx-auto">
-        <div className="flex flex-col items-center mb-6">
-          <Icon icon="mdi:shield-key-outline" className="w-12 h-12 text-primary mb-2" />
-          <h1 className="text-2xl font-bold text-text-primary mb-1 tracking-tight">Two-Step Verification</h1>
-          <p className="text-text-secondary text-center text-base mb-2">
-            To continue, enter the 6-digit code sent to your device.
-          </p>
+    <div className="bg-bg-card border border-border-light rounded-xl shadow p-4 max-w-sm mx-auto">
+      <div className="flex flex-col items-center mb-4">
+
+        <div className="flex items-center gap-1">
+          <Icon icon="solar:shield-keyhole-minimalistic-linear" className="w-6 h-6 text-primary mb-1" />
+          <h1 className="text-lg font-bold text-text-primary mb-1 font-heading">Verification</h1>
         </div>
-        <form
-          className="flex flex-col gap-6"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSubmit(code.join(""));
-          }}
-        >
-          <div className="flex justify-center gap-2 sm:gap-3">
-            {code.map((digit, idx) => (
-              <input
-                key={idx}
-                type="text"
-                inputMode="numeric"
-                maxLength={1}
-                value={digit}
-                onChange={(e) => handleChange(e, idx)}
-                onKeyDown={(e) => handleKeyDown(e, idx)}
-                ref={(el) => (inputsRef.current[idx] = el)}
-                className="w-12 h-14 text-center text-2xl font-semibold rounded border border-gray-300 bg-white focus:border-primary focus:ring-2 focus:ring-primary/30 outline-none transition-all duration-150 shadow-sm"
-                autoComplete="one-time-code"
-                style={{
-                  fontFamily: "monospace",
-                  letterSpacing: "2px",
-                }}
-              />
-            ))}
-          </div>
-          <button
-            type="submit"
-            disabled={code.some((d) => d === "")}
-            className={`w-full py-3 rounded text-white font-semibold text-lg shadow-sm transition-all duration-150 ${
-              code.some((d) => d === "")
-                ? "bg-primary/40 cursor-not-allowed"
-                : "bg-primary hover:bg-primary-light"
-            }`}
-          >
-            Verify
-          </button>
-        </form>
+        
+        <p className="text-text-secondary text-center text-sm mb-1">Enter the 6-digit code sent to your device.</p>
       </div>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit(code.join(""));
+        }}
+      >
+        <div className="flex justify-center gap-2">
+          {code.map((digit, idx) => (
+            <input
+              key={idx}
+              type="text"
+              inputMode="numeric"
+              maxLength={1}
+              value={digit}
+              onChange={(e) => handleChange(e, idx)}
+              onKeyDown={(e) => handleKeyDown(e, idx)}
+              ref={(el) => (inputsRef.current[idx] = el)}
+              className="w-10 h-12 text-center text-xl font-semibold rounded border border-border-light bg-bg-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-150 shadow-sm"
+              autoComplete="one-time-code"
+              style={{ fontFamily: "monospace", letterSpacing: "2px" }}
+            />
+          ))}
+        </div>
+        <button
+          type="submit"
+          disabled={code.some((d) => d === "")}
+          className={`w-full py-2 rounded-md text-white font-semibold text-base shadow-sm transition-all duration-150 ${
+            code.some((d) => d === "")
+              ? "bg-primary/40 cursor-not-allowed"
+              : "bg-primary hover:bg-primary-light"
+          }`}
+        >
+          Verify
+        </button>
+      </form>
     </div>
   );
 };
