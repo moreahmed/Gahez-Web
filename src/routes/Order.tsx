@@ -4,11 +4,14 @@ import IOrder from "../features/order/IOrder";
 import api from "../utils/api";
 import { Icon } from "@iconify/react";
 import AuthCodeInput from "../features/2FA/TwoFA";
+import OrderCustomization from "../features/customizations/models/OrderCustomization.Model";
+import CustomizationService from "../features/customizations/CustomizationService";
 
 export default function Order(){
 
     const { orderId } = useParams<{ orderId: string }>();
     const [order, setOrder] = useState<IOrder | null>(null);
+    const [customization, setCustomization] = useState<OrderCustomization | null>(null);
     // const [remainingTime, setRemainingTime] = useState<string | null>(null);
     // const [isOverTime, setIsOverTime] = useState(false);
 
@@ -20,7 +23,6 @@ export default function Order(){
         const fetchOrder = async () => {
             try {
                 const response = await api(`/Order/detailed/${orderId}`);
-                console.log("Fetched order:", response.data);
                 setOrder(response.data);
             } catch (error) {
                 console.error("Error fetching order:", error);
@@ -29,6 +31,21 @@ export default function Order(){
 
         fetchOrder();
     }, [orderId]);
+
+    useEffect(()=> {
+        if(order){
+            const fetchCustomization = async () => {
+                try {
+                    const customization = await CustomizationService.getOrderCustomizations(order.orderId);
+                    setCustomization(new OrderCustomization(customization));
+                } catch (error) {
+                    console.error("Error fetching customization:", error);
+                }
+            };
+
+            fetchCustomization();
+        }
+    }, [order]);
 
     useEffect(() => {
         if (order == null) return;
@@ -317,7 +334,7 @@ export default function Order(){
                                 {order.orderItems.map((item, index) => (
                                     <div 
                                         key={item.item.id} 
-                                        className="flex items-center justify-between p-4 bg-bg-secondary rounded-lg hover:shadow-md transition-shadow duration-200"
+                                        className="flex flex-wrap items-center justify-between p-4 bg-bg-secondary rounded-lg hover:shadow-md transition-shadow duration-200"
                                         style={{animationDelay: `${index * 0.1}s`}}
                                     >
                                         <div className="flex items-center">
@@ -341,6 +358,20 @@ export default function Order(){
                                                 ${(item.item.price * item.quantity).toFixed(2)}
                                             </p>
                                         </div>
+
+                                        {customization && customization.items[item.itemId] && (
+                                            <div className="mt-4 p-3 bg-bg-secondary rounded-xl border border-border-light w-full">
+                                                <div className="flex justify-between gap-2 items-center">
+                                                    <span className="text-xs font-semibold text-color-primary mr-2">Customizations:</span>
+                                                    {Object.keys(customization.items[item.itemId]).map((custKey, custIndex) => (
+                                                        <span key={custIndex} className="inline-block px-3 py-1 rounded-full bg-color-primary/10 text-color-primary text-xs font-medium border border-color-primary">
+                                                            {custKey}: {customization.items[item.itemId][custKey]}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
+
                                     </div>
                                 ))}
                             </div>
