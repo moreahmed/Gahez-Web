@@ -415,7 +415,7 @@ export default function CheckoutForm() {
                     )}
 
                     {/* Card */}
-                    <label className="relative cursor-pointer">
+                    {/* <label className="relative cursor-pointer">
                         <input 
                             type="radio" 
                             name="paymentMethod" 
@@ -435,7 +435,8 @@ export default function CheckoutForm() {
                                 <div className="text-sm opacity-80">Pay with credit/debit card</div>
                             </div>
                         </div>
-                    </label>
+                    </label> */}
+                    
                 </div>
             </div>
 
