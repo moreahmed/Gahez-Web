@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import InstapayProfile from "../external-payment/instapay/InstapayProfile";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import api, { setAuthToken } from "../../utils/api";
 import IBranchInfo from "../../interfaces/IBranchInfo";
@@ -6,6 +7,7 @@ import { useCart } from "../cart/CartContext";
 import OrderPlacement from "./OrderPlacement";
 import { useAuth } from "../auth/AuthContext";
 import IOrder from "./IOrder";
+import ExternalPaymentService from "../external-payment/ExternalPayment.service";
 
 enum OrderType {
   DineIn = 0,
@@ -76,6 +78,10 @@ export default function CheckoutForm() {
     const [locationDenied, setLocationDenied] = useState(false);
     const [locationError, setLocationError] = useState<string | null>(null);
 
+    const [instaPayUrl, setInstaPayUrl] = useState<string | null>(null);
+    const [showInstapay, setShowInstapay] = useState(false);
+    const [selectedPayment, setSelectedPayment] = useState("cash");
+
     const fetchUserLocation = () => {
         if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
@@ -134,10 +140,21 @@ export default function CheckoutForm() {
             }
         }
 
+        const fetchInstaPayUrl = async () => {
+            if (!branchId) return;
+            try {
+                const data = await ExternalPaymentService.getIstapayUrl(branchId);
+                setInstaPayUrl(data.link);
+            }
+            catch (error) {
+                console.error("Error fetching InstaPay URL:", error);
+            }
+        }
+
         fetchBranchInfo();
         fetchUserLocation();
         fetchLocationValidation();
-
+        fetchInstaPayUrl();
     }, [branchId]);
 
     const handleFindNearestBranch = () => {
@@ -338,6 +355,7 @@ export default function CheckoutForm() {
             </div>
 
 
+
             {/* Payment Method Section */}
             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                 <h2 className="text-xl font-bold text-text-primary mb-4 flex items-center">
@@ -347,52 +365,90 @@ export default function CheckoutForm() {
                 </svg>
                 Payment Method
                 </h2>
-                
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Cash */}
-                <label className="relative cursor-pointer">
-                    <input 
-                    type="radio" 
-                    name="paymentMethod" 
-                    value="cash" 
-                    id="cash" 
-                    defaultChecked
-                    className="sr-only peer"
-                    />
-                    <div className="flex items-center p-4 border-2 border-border-light rounded-lg bg-bg-secondary peer-checked:border-color-primary peer-checked:bg-primary peer-checked:text-text-white transition-all duration-200 hover:border-border-medium">
-                    <svg className="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm0 2h12v8H4V6z" />
-                        <path d="M10 9a1 1 0 100-2 1 1 0 000 2zm0 2a3 3 0 100-6 3 3 0 000 6z" />
-                    </svg>
-                    <div>
-                        <div className="font-semibold">Cash</div>
-                        <div className="text-sm opacity-80">Pay with cash</div>
-                    </div>
-                    </div>
-                </label>
+                    {/* Cash */}
+                    <label className="relative cursor-pointer">
+                        <input 
+                            type="radio" 
+                            name="paymentMethod" 
+                            value="cash" 
+                            id="cash" 
+                            checked={selectedPayment === "cash"}
+                            onChange={() => { setSelectedPayment("cash"); setShowInstapay(false); }}
+                            className="sr-only peer"
+                        />
+                        <div className="flex items-center p-4 border-2 border-border-light rounded-lg bg-bg-secondary peer-checked:border-color-primary peer-checked:bg-primary peer-checked:text-text-white transition-all duration-200 hover:border-border-medium">
+                            <svg className="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm0 2h12v8H4V6z" />
+                                <path d="M10 9a1 1 0 100-2 1 1 0 000 2zm0 2a3 3 0 100-6 3 3 0 000 6z" />
+                            </svg>
+                            <div>
+                                <div className="font-semibold">Cash</div>
+                                <div className="text-sm opacity-80">Pay with cash</div>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    {/* Instapay */}
+                    {instaPayUrl && (
+                        <label className="relative cursor-pointer">
+                            <input 
+                                type="radio" 
+                                name="paymentMethod" 
+                                value="cash" 
+                                id="instapay"
+                                checked={selectedPayment === "instapay"}
+                                onChange={() => { setSelectedPayment("instapay"); setShowInstapay(true); }}
+                                className="sr-only peer"
+                            />
+                            <div className="flex items-center p-4 border-2 border-border-light rounded-lg bg-bg-secondary peer-checked:border-color-primary peer-checked:bg-primary peer-checked:text-text-white transition-all duration-200 hover:border-border-medium">
+                                <svg className="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="2" fill="none" />
+                                    <text x="50%" y="55%" textAnchor="middle" fill="currentColor" fontSize="8">IP</text>
+                                </svg>
+                                <div>
+                                    <div className="font-semibold">InstaPay</div>
+                                    <div className="text-sm opacity-80">Pay with InstaPay</div>
+                                </div>
+                            </div>
+                        </label>
+                    )}
 
-                {/* Card */}
-                <label className="relative cursor-pointer">
-                    <input 
-                    type="radio" 
-                    name="paymentMethod" 
-                    value="card" 
-                    id="card"
-                    className="sr-only peer"
-                    />
-                    <div className="flex items-center p-4 border-2 border-border-light rounded-lg bg-bg-secondary peer-checked:border-color-primary peer-checked:bg-primary peer-checked:text-text-white transition-all duration-200 hover:border-border-medium">
-                    <svg className="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
-                        <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
-                    </svg>
-                    <div>
-                        <div className="font-semibold">Card</div>
-                        <div className="text-sm opacity-80">Pay with credit/debit card</div>
-                    </div>
-                    </div>
-                </label>
+                    {/* Card */}
+                    <label className="relative cursor-pointer">
+                        <input 
+                            type="radio" 
+                            name="paymentMethod" 
+                            value="card" 
+                            id="card"
+                            checked={selectedPayment === "card"}
+                            onChange={() => { setSelectedPayment("card"); setShowInstapay(false); }}
+                            className="sr-only peer"
+                        />
+                        <div className="flex items-center p-4 border-2 border-border-light rounded-lg bg-bg-secondary peer-checked:border-color-primary peer-checked:bg-primary peer-checked:text-text-white transition-all duration-200 hover:border-border-medium">
+                            <svg className="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+                                <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
+                            </svg>
+                            <div>
+                                <div className="font-semibold">Card</div>
+                                <div className="text-sm opacity-80">Pay with credit/debit card</div>
+                            </div>
+                        </div>
+                    </label>
                 </div>
             </div>
+
+            {/* Instapay Bottom Sheet */}
+            {instaPayUrl && showInstapay && (
+                <div className="fixed inset-x-0 -bottom-6 z-50 bg-bg-card border-t border-border-light shadow-lg rounded-t-2xl p-6 animate-slide-up">
+                    <div className="flex justify-between items-center mb-4">
+                        <span className="text-lg font-bold text-color-primary">InstaPay</span>
+                        <button onClick={() => setShowInstapay(false)} className="text-text-secondary hover:text-color-primary text-2xl font-bold">&times;</button>
+                    </div>    
+                    <InstapayProfile instaPayUrl={instaPayUrl} />
+                </div>
+            )}
 
             {/* Submit Button */}
             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
