@@ -9,6 +9,7 @@ import { useAuth } from "../auth/AuthContext";
 import IOrder from "./IOrder";
 import ExternalPaymentService from "../external-payment/ExternalPayment.service";
 import { useReservationContext } from "../table-reservation/share-reservation/Reservation.context";
+import { Icon } from "@iconify/react/dist/iconify.js";
 
 enum OrderType {
   DineIn = 0,
@@ -83,7 +84,7 @@ export default function CheckoutForm() {
     const [showInstapay, setShowInstapay] = useState(false);
     const [selectedPayment, setSelectedPayment] = useState("cash");
 
-    const {reservationToken} = useReservationContext();
+    const {reservationToken, closeReservation} = useReservationContext();
 
 
     const fetchUserLocation = () => {
@@ -329,6 +330,21 @@ export default function CheckoutForm() {
             )}
             
             {/* Customer Details Section */}
+            {/* Close Reservation Button */}
+            {reservationToken && closeReservation && (
+                <div className="flex flex-col items-center gap-1 px-2">
+                    <button
+                        type="button"
+                        onClick={closeReservation}
+                        className="w-full p-4 bg-rose-700 text-white rounded-sm shadow hover:bg-rose-800 transition-all duration-200 font-semibold"
+                    >
+                        Close Reservation
+                        <Icon icon="mdi:close-circle" className="inline-block w-5 h-5 ml-2" />
+                    </button>
+
+                    <span className="text-xs text-text-secondary p-2">You're in a reservation that would share your table with orders</span>
+                </div>
+            )}
             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                 <h2 className="text-xl font-bold text-text-primary mb-4 flex items-center">
                     <svg className="w-5 h-5 mr-2 text-color-primary" fill="currentColor" viewBox="0 0 20 20">

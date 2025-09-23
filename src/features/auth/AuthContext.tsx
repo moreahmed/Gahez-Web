@@ -9,7 +9,7 @@ interface User {
 }
 
 export interface AuthContextType {
-    isAuthenticated: boolean;
+    isAuthenticated: () => boolean;
     user: User | null;
     token: string | null;
     login: (userData: User, token: string) => void;
@@ -24,11 +24,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const [user, setUser] = useState<User | null>(localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user') as string) : null);
     const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-    const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('token') && !!user);
-
-    useEffect(() => {
-        setIsAuthenticated(!!localStorage.getItem('token') && !!user);
-    }, [user, token]);
 
     useEffect(() => {
         if (user) {
@@ -49,7 +44,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const login = (userData: User, authToken: string) => {
         setUser(userData);
         setToken(authToken);
-        setIsAuthenticated(true);
         setAuthToken(authToken);
 
         Notification.requestPermission().then(async (permission) => {
@@ -92,7 +86,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const logout = () => {
         setUser(null);
         setToken(null);
-        setIsAuthenticated(false);
+    }
+
+    const isAuthenticated = () => {
+        return !!user && !!token;
     }
 
     return (
