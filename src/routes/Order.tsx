@@ -1,17 +1,24 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import IOrder from "../features/order/IOrder";
 import api from "../utils/api";
 import { Icon } from "@iconify/react";
 import AuthCodeInput from "../features/2FA/TwoFA";
 import OrderCustomization from "../features/customizations/models/OrderCustomization.Model";
 import CustomizationService from "../features/customizations/CustomizationService";
+import TableReservationService from "../features/table-reservation/TableReservation.service";
+import { useReservationContext } from "../features/table-reservation/share-reservation/Reservation.context";
+import ShareReservationService from "../features/table-reservation/share-reservation/ShareReservation.Service";
 
 export default function Order(){
 
     const { orderId } = useParams<{ orderId: string }>();
     const [order, setOrder] = useState<IOrder | null>(null);
     const [customization, setCustomization] = useState<OrderCustomization | null>(null);
+    const [reservationId, setReservationId] = useState<string | null>(null);
+    const { openReservation } = useReservationContext();
+    const navigate = useNavigate();
+    
     // const [remainingTime, setRemainingTime] = useState<string | null>(null);
     // const [isOverTime, setIsOverTime] = useState(false);
 
@@ -29,8 +36,32 @@ export default function Order(){
             }
         };
 
+        const fetchReservationId = async () => {
+            try {
+                const id = await TableReservationService.getReservationOfOrder(orderId);
+                setReservationId(id);
+            } catch (err) {
+                console.error("Error fetching reservation ID:", err);
+            }
+        };
+
         fetchOrder();
+        fetchReservationId();
     }, [orderId]);
+
+    const handleOpeningReservationGroup = async () => {
+        if(reservationId){
+            try {
+                const shareLink = await ShareReservationService.generateShareLink(reservationId);
+                const token = ShareReservationService.extractTokenFromLink(shareLink);
+                if (token) openReservation(token);
+
+                navigate(`/reservation/${reservationId}`);
+            } catch (err) {
+                console.error("Error fetching reservation token:", err);
+            }
+        }
+    };
 
     useEffect(()=> {
         if(order){
@@ -227,7 +258,7 @@ export default function Order(){
                             </div>
                         }
 
-                        {/* Order Status Card */}
+                        {/* Order Info Card */}
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                             <div className="flex items-center justify-between mb-6">
                                 <h2 className="text-xl font-bold text-text-primary flex items-center">
@@ -319,6 +350,17 @@ export default function Order(){
                                 </div>
                             )}
                         </div>
+
+                        {/* Reservation Navigation Button */}
+                        {reservationId && (
+                            <button
+                                className="px-6 py-3 border border-primary rounded-lg font-semibold text-base shadow-md hover:bg-primary-light transition-colors flex items-center gap-2 w-full"
+                                onClick={() => handleOpeningReservationGroup()}
+                            >
+                                <Icon icon="mdi:table-chair" className="w-5 h-5" />
+                                Open Reservation Group
+                            </button>
+                        )}
 
                         {/* Order Items Card */}
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">

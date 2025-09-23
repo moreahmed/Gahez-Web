@@ -8,6 +8,7 @@ import OrderPlacement from "./OrderPlacement";
 import { useAuth } from "../auth/AuthContext";
 import IOrder from "./IOrder";
 import ExternalPaymentService from "../external-payment/ExternalPayment.service";
+import { useReservationContext } from "../table-reservation/share-reservation/Reservation.context";
 
 enum OrderType {
   DineIn = 0,
@@ -81,6 +82,9 @@ export default function CheckoutForm() {
     const [instaPayUrl, setInstaPayUrl] = useState<string | null>(null);
     const [showInstapay, setShowInstapay] = useState(false);
     const [selectedPayment, setSelectedPayment] = useState("cash");
+
+    const {reservationToken} = useReservationContext();
+
 
     const fetchUserLocation = () => {
         if (navigator.geolocation) {
@@ -188,7 +192,7 @@ export default function CheckoutForm() {
                 customizations: item.customizations
             })),
             formProps.paymentMethod.value,
-            tableParam ? OrderType.DineIn : parseInt(formProps.orderType.value),
+            tableParam || reservationToken ? OrderType.DineIn : parseInt(formProps.orderType.value),
             userLocation!.lat,
             userLocation!.lng,
             tables > 0 && tableParam ? parseInt(tableParam, 10) : undefined,
@@ -198,8 +202,20 @@ export default function CheckoutForm() {
 
         try {
             setAuthToken(token!);
-            const response = await api.post("/Order", Object.assign({}, orderPlacement));
-            if (response.status === 201) {
+            let response;
+
+            if (reservationToken){
+                response = await api.post(`/Order/add-order-to-reservation`, Object.assign({}, orderPlacement), {
+                    headers: {
+                        "x-share-reservation-token": reservationToken
+                    }
+                });
+            }
+            else{
+                response = await api.post("/Order", Object.assign({}, orderPlacement));
+            }
+
+            if (response.status === 201 || response.status === 200) {
                 console.log("Order placed successfully:", response.data);
                 const order = response.data as IOrder;
                 if (formProps.paymentMethod.value !== "cash" && order.redirectUrl) {
@@ -207,7 +223,6 @@ export default function CheckoutForm() {
                 } else {
                     navigate(`/orders/${order.orderId}`, { replace: true });
                 }
-                clearCart(branchId);
             }
         } catch (error) {
             console.error("Error placing order:", error);
@@ -236,7 +251,7 @@ export default function CheckoutForm() {
         <form onSubmit={handleSubmit} className="space-y-6">
 
             {/* Order Type Section */}
-            {!tableParam && (
+            {!tableParam || !reservationToken && (
             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                 <h2 className="text-xl font-bold text-text-primary mb-4 flex items-center">
                     <svg className="w-5 h-5 mr-2 text-color-primary" fill="currentColor" viewBox="0 0 20 20">

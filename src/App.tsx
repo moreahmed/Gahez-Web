@@ -14,6 +14,8 @@ import Orders from './routes/Orders'
 import Order from './routes/Order'
 import DeliverConfirmation from './features/order/DeliverConfirmation'
 import Home from './routes/Home'
+import TableReservation from './routes/TableReservation'
+import { ReservationContextProvider } from './features/table-reservation/share-reservation/Reservation.context'
 
 function App() {
 
@@ -21,6 +23,7 @@ function App() {
     <>
       <BrowserRouter>
         <AuthProvider>
+          <ReservationContextProvider>
           <CartProvider>
 
             <Routes>
@@ -37,6 +40,7 @@ function App() {
 
               <Route element={<BranchProvider><Outlet /></BranchProvider>}>
 
+                <Route path="/reservation/:reservationId" element={<TableReservation />} />
               
                 <Route path="/branch/:branchId" element={<BranchPage />} />
                 <Route path='/item/:itemId' element={
@@ -75,7 +79,7 @@ function App() {
             </Routes>
             
           </CartProvider>
-
+          </ReservationContextProvider>
         </AuthProvider>
       </BrowserRouter>
     </>
