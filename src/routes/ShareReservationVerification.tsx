@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react"
-import { useNavigate, useParams } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import ShareReservationService from "../features/table-reservation/share-reservation/ShareReservation.Service";
 import { useReservationContext } from "../features/table-reservation/share-reservation/Reservation.context";
 
 export default function ShareReservationVerification() {
 
-    const {token} = useParams<{token: string}>();
+    const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const [error, setError] = useState<string | null>(null);
     const {openReservation} = useReservationContext();
+
+    const token = searchParams.get("token");
+    console.log("Token:", token);
 
     if (!token) {
         return <div>Invalid or missing token.</div>;
@@ -20,7 +23,7 @@ export default function ShareReservationVerification() {
             try {
                 const reservationId = await ShareReservationService.verifyToken(token);
                 if (reservationId) {
-                    openReservation(reservationId);
+                    openReservation(token);
                     navigate(`/reservation/${reservationId}`);
                 }
 

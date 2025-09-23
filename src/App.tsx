@@ -16,6 +16,7 @@ import DeliverConfirmation from './features/order/DeliverConfirmation'
 import Home from './routes/Home'
 import TableReservation from './routes/TableReservation'
 import { ReservationContextProvider } from './features/table-reservation/share-reservation/Reservation.context'
+import ShareReservationVerification from './routes/ShareReservationVerification'
 
 function App() {
 
@@ -41,6 +42,7 @@ function App() {
               <Route element={<BranchProvider><Outlet /></BranchProvider>}>
 
                 <Route path="/reservation/:reservationId" element={<TableReservation />} />
+                <Route path="/reservation/share/:reservationId" element={<ShareReservationVerification />} />
               
                 <Route path="/branch/:branchId" element={<BranchPage />} />
                 <Route path='/item/:itemId' element={

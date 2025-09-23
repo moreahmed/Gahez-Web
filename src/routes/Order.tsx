@@ -54,7 +54,8 @@ export default function Order(){
             try {
                 const shareLink = await ShareReservationService.generateShareLink(reservationId);
                 const token = ShareReservationService.extractTokenFromLink(shareLink);
-                if (token) openReservation(token);
+                if (!token) throw new Error("Invalid share link, token not found");
+                openReservation(token);
 
                 navigate(`/reservation/${reservationId}`);
             } catch (err) {

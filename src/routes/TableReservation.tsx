@@ -45,8 +45,8 @@ export default function TableReservation() {
     useEffect(() => {
         if (!reservationId) return;
         if (!reservationToken) return;
-
-        setShareLink
+        const shareLink = `${window.location.origin}/reservation/share/${reservationId}?token=${reservationToken}`;
+        setShareLink(shareLink);
     }, [reservationId, reservationToken]);
 
     useEffect(() => {
