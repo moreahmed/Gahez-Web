@@ -251,7 +251,7 @@ export default function CheckoutForm() {
         <form onSubmit={handleSubmit} className="space-y-6">
 
             {/* Order Type Section */}
-            {!tableParam || !reservationToken && (
+            {!tableParam && !reservationToken && (
             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                 <h2 className="text-xl font-bold text-text-primary mb-4 flex items-center">
                     <svg className="w-5 h-5 mr-2 text-color-primary" fill="currentColor" viewBox="0 0 20 20">

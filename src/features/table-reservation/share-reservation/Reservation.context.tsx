@@ -20,7 +20,8 @@ export const ReservationContextProvider = ({ children }: { children: React.React
     };
 
     useEffect(() => {
-        localStorage.setItem("reservationToken", reservationToken || "");
+        if (reservationToken == null) return;
+        localStorage.setItem("reservationToken", reservationToken);
     }, [reservationToken]);
 
     return (
