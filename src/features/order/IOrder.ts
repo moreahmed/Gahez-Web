@@ -2,7 +2,7 @@ import CartItem from "../../interfaces/ICartItem";
 
 export default interface IOrder {
     orderId: string;
-    restaurantName: string;
+    pharmacyName: string;
     customerId: string;
     customer: string;
     orderType: string;
@@ -12,7 +12,7 @@ export default interface IOrder {
     orderStatus: string;
     redirectUrl?: string;
     branchId: string;
+    totalAmount: number;
     isPaid: boolean;
     orderNumber?: string;
-    tableNumber?: number;
 }

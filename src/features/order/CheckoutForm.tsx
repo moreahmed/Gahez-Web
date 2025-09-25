@@ -1,14 +1,13 @@
-import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import api, { setAuthToken } from "../../utils/api";
-import IBranchInfo from "../../interfaces/IBranchInfo";
 import { useCart } from "../cart/CartContext";
 import OrderPlacement from "./OrderPlacement";
 import { useAuth } from "../auth/AuthContext";
 import IOrder from "./IOrder";
+import { useEffect, useState } from "react";
+import { useJsApiLoader } from "@react-google-maps/api";
 
 enum OrderType {
-    DineIn = 0,
     TakeAway = 1,
     Delivery = 2
 }
@@ -23,39 +22,106 @@ interface ICheckoutFormProps {
 
 export default function CheckoutForm() {
 
-    const {branchId} = useParams<{ branchId: string }>();
-    const [tables, setTables] = useState<number>(0);
+    const {pharmacyId} = useParams<{ pharmacyId: string }>();
     const { carts, clearCart } = useCart();
     const { user, token } = useAuth();
     const navigate = useNavigate();
 
-    useEffect(()=> {
-        if (!branchId) {
-            console.error("Branch ID is missing in CheckoutForm");
-            return;
-        }
+    const [userLocation, setUserLocation] = useState<{ lat: number; lng: number, address: string } | null>(null);
+    const [locationDenied, setLocationDenied] = useState(false);
+    const [loadingLocation, setLoadingLocation] = useState(true);
 
-        const fetchBranchInfo = async () => {
-            try {
-                const response = await api.get<IBranchInfo>(`/Branch/info/${branchId}`);
-                if (!response.data) {
-                    throw new Error("Branch info not found");
+    // Load Google Maps API
+    const { isLoaded } = useJsApiLoader({
+        googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || ""
+    });
+
+    const fetchUserLocation = () => {
+        if (navigator.geolocation && isLoaded) {
+            setLoadingLocation(true);
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    // Use Google Maps Geocoder to get address
+                    if (window.google && window.google.maps) {
+                        const geocoder = new window.google.maps.Geocoder();
+                        geocoder.geocode(
+                            { location: { lat, lng } },
+                            (results, status) => {
+                                if (status === 'OK' && results && results[0]) {
+                                    setUserLocation({
+                                        lat,
+                                        lng,
+                                        address: results[0].formatted_address
+                                    });
+                                } else {
+                                    // Fallback to coordinates if geocoding fails
+                                    setUserLocation({
+                                        lat,
+                                        lng,
+                                        address: ""
+                                    });
+                                }
+                                setLoadingLocation(false);
+                            }
+                        );
+                    } else {
+                        // Fallback if Google Maps is not loaded
+                        setUserLocation({
+                            lat,
+                            lng,
+                            address: ""
+                        });
+                        setLoadingLocation(false);
+                    }
+                },
+                () => {
+                    setLocationDenied(true);
+                    setLoadingLocation(false);
                 }
-                setTables(response.data.totalTables);
-            } catch (error) {
-                console.error("Error fetching branch info:", error);
-            }
+            );
         }
+    };
 
-        fetchBranchInfo();
+    useEffect(()=>{
+        if (isLoaded) {
+            fetchUserLocation();
+        }
+    }, [pharmacyId, isLoaded])
 
-    }, [branchId]);
+    if (loadingLocation) {
+        return (
+            <div className="bg-white rounded-lg shadow-md p-4 text-center mb-6">
+                <div className="flex items-center justify-center space-x-2">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                    <p className="text-gray-700">Getting your location and address...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (locationDenied) {
+        return (
+            <div className="bg-white rounded-lg shadow-md p-4 text-center mb-6">
+                <p className="text-gray-700">
+                    Location access is a must please allow location access for this website.
+                </p>
+            </div>
+        );
+    }
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
 
-        if (!branchId) {
-            console.error("Branch ID is missing in handleSubmit");
+        if (!userLocation) {
+            console.error("User location is missing in handleSubmit");
+            return;
+        }
+
+        if (!pharmacyId) {
+            console.error("Pharmacy ID is missing in handleSubmit");
             return;
         }
 
@@ -66,18 +132,28 @@ export default function CheckoutForm() {
 
         const formProps = event.target as typeof event.target & ICheckoutFormProps;
 
-        const orderPlacement = new OrderPlacement(
-            branchId,
-            user.id,
-            carts[branchId].cartItems.map(item => ({
+        const orderPlacement = new OrderPlacement({
+            pharmacyId,
+            customerId:user.id,
+            customerName: formProps.customerName.value,
+            customerPhone: formProps.customerPhone.value,
+            items: carts[pharmacyId].cartItems.map(item => ({
                 itemId: item.item.id,
                 quantity: item.quantity,
                 price: item.item.price
             })),
-            formProps.paymentMethod.value,
-            parseInt(formProps.orderType.value),
-            tables > 0 ? tables : undefined
-        );
+            paymentMethod: formProps.paymentMethod.value,
+            orderType: parseInt(formProps.orderType.value),
+            latitude: userLocation?.lat ?? 0,
+            longitude: userLocation?.lng ?? 0,
+            deliveryDetails: {
+                latitude: userLocation.lat,
+                longitude: userLocation.lng,
+                address: userLocation.address
+            }
+        });
+
+        console.log("Placing order with details:", orderPlacement);
 
         try {
             setAuthToken(token!);
@@ -93,7 +169,7 @@ export default function CheckoutForm() {
                     navigate(`/orders/${order.orderId}`, { replace: true });
                 }
 
-                clearCart(branchId);
+                clearCart(pharmacyId);
             }
         } catch (error) {
             console.error("Error placing order:", error);
@@ -134,36 +210,14 @@ export default function CheckoutForm() {
                         </div>
                     </label>
 
-                    {/* Dine In */}
-                    {tables > 0 && (
-                        <label className="relative cursor-pointer">
-                            <input 
-                                type="radio" 
-                                name="orderType" 
-                                value={OrderType.DineIn}
-                                id="dineIn"  
-                                className="sr-only peer"
-                            />
-                            <div className="flex items-center p-4 border-2 border-border-light rounded-lg bg-bg-secondary peer-checked:border-color-primary peer-checked:bg-primary peer-checked:text-text-white transition-all duration-200 hover:border-border-medium">
-                                <svg className="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z" clipRule="evenodd" />
-                                </svg>
-                                <div>
-                                    <div className="font-semibold">Dine In</div>
-                                    <div className="text-sm opacity-80">Eat at the restaurant</div>
-                                </div>
-                            </div>
-                        </label>
-                    )}
-
                     {/* Delivery */}
-                    {/* <label className="relative cursor-pointer">
+                    <label className="relative cursor-pointer">
                         <input 
                             type="radio" 
                             name="orderType" 
-                            value="delivery" 
                             id="delivery" 
                             className="sr-only peer"
+                            value={OrderType.Delivery}
                         />
                         <div className="flex items-center p-4 border-2 border-border-light rounded-lg bg-bg-secondary peer-checked:border-color-primary peer-checked:bg-primary peer-checked:text-text-white transition-all duration-200 hover:border-border-medium">
                             <svg className="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
@@ -175,7 +229,7 @@ export default function CheckoutForm() {
                                 <div className="text-sm opacity-80">Delivered to you</div>
                             </div>
                         </div>
-                    </label> */}
+                    </label>
                 </div>
             </div>
 
@@ -216,6 +270,23 @@ export default function CheckoutForm() {
                             placeholder="Enter your phone number"
                         />
                     </div>
+
+                    <div className="md:col-span-2">
+                        <label htmlFor="customerAddress" className="block text-sm font-medium text-text-primary mb-2">
+                            Address {userLocation?.address ? "" : "*"}
+                        </label>
+                        <input
+                            type="text"
+                            id="customerAddress"
+                            name="customerAddress"
+                            required={!userLocation?.address}
+                            className="w-full px-4 py-3 border border-border-light rounded-lg bg-bg-secondary text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-color-primary focus:border-transparent transition-all duration-200"
+                            placeholder={userLocation?.address || "Enter your address"}
+                            value={userLocation?.address || ""}
+                            onChange={(e) => setUserLocation(prev => prev ? { ...prev, address: e.target.value } : null)}
+                        />
+                    </div>
+
                 </div>
             </div>
 

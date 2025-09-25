@@ -1,12 +1,13 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import CheckoutForm from "../features/order/CheckoutForm";
+import Map from "../components/Map";
 
 export default function Checkout() {
 
-    const { branchId } = useParams<{ branchId: string }>();
+    const { pharmacyId } = useParams<{ pharmacyId: string }>();
 
-    if (!branchId) {
+    if (!pharmacyId) {
         return (
             <div className="min-h-screen bg-bg-secondary flex items-center justify-center p-6">
                 <div className="text-center">
@@ -21,7 +22,7 @@ export default function Checkout() {
     }
 
     useEffect(()=>{
-        console.log(`Checkout for branch ID: ${branchId}`);
+        console.log(`Checkout for branch ID: ${pharmacyId}`);
     }, [])
 
     return (
@@ -42,10 +43,10 @@ export default function Checkout() {
 
                 <div className="space-y-6">
                     {/* Map Section - Commented out for now */}
-                    {/* <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
+                    <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                         <h2 className="text-xl font-bold text-text-primary mb-4">Delivery Location</h2>
-                        <Map />
-                    </div> */}
+                        <Map zoom={16}/>
+                    </div>
 
                     {/* Checkout Form */}
                     <CheckoutForm/>
