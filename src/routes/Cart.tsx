@@ -8,6 +8,7 @@ export default function Cart(){
 
     const { branchId } = useParams<{ branchId: string }>();
     const [isBranchOpen, setIsBranchOpen] = useState<boolean | null>(null);
+    const [taxFee, setTaxFee] = useState(0);
     const [checkingBranchStatus, setCheckingBranchStatus] = useState(true);
     const [searchParams] = useSearchParams();
     const tableParam = searchParams.get("table");
@@ -49,6 +50,19 @@ export default function Cart(){
                 setCheckingBranchStatus(false);
             }
         };
+
+        const fetchTaxFee = async () => {
+            try {
+                const response = await api.get(`/OrderTax/get-by-branch/${branchId}`);
+                if (response.status === 200) {
+                    setTaxFee(response.data.tax);
+                }
+            } catch (error) {
+                console.error("Error fetching tax fee:", error);
+            }
+        };
+
+        fetchTaxFee();
 
         checkBranchStatus();
     }, [branchId]);
@@ -155,13 +169,13 @@ export default function Cart(){
                                 
                                 <div className="flex justify-between items-center">
                                     <span className="text-text-secondary text-sm md:text-base">Tax</span>
-                                    <span className="text-text-primary font-medium text-sm md:text-base">0.00 L.E</span>
+                                    <span className="text-text-primary font-medium text-sm md:text-base">{taxFee*100} %</span>
                                 </div>
                                 
                                 <div className="border-t border-border-light pt-3 mt-4">
                                     <div className="flex justify-between items-center">
                                         <span className="text-base md:text-lg font-bold text-text-primary">Total</span>
-                                        <span className="text-lg md:text-xl font-bold text-color-primary">{totalAmount.toFixed(2)} L.E</span>
+                                        <span className="text-lg md:text-xl font-bold text-color-primary">{(totalAmount + (totalAmount * taxFee)).toFixed(2)} L.E</span>
                                     </div>
                                 </div>
                             </div>

@@ -345,7 +345,8 @@ export default function CheckoutForm() {
                     <span className="text-xs text-text-secondary p-2">You're in a reservation that would share your table with orders</span>
                 </div>
             )}
-            <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
+            
+            {/* <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                 <h2 className="text-xl font-bold text-text-primary mb-4 flex items-center">
                     <svg className="w-5 h-5 mr-2 text-color-primary" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
@@ -383,7 +384,7 @@ export default function CheckoutForm() {
                     </div>
  
                 </div>
-            </div>
+            </div> */}
 
 
 

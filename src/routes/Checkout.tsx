@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import CheckoutForm from "../features/order/CheckoutForm";
-import Map from "../components/Map";
+// import Map from "../components/Map";
 import IBranch from "../features/branch/IBranch";
 import api from "../utils/api";
 
@@ -59,14 +59,14 @@ export default function Checkout() {
 
                 <div className="space-y-6">
                     {/* Map Section */}
-                    <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
+                    {/* <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                         <h2 className="text-xl font-bold text-text-primary mb-4">Branch Location</h2>
                         <Map branchLocation={{
                             lat: branch.latitude,
                             lng: branch.longitude,
                             title: branch.restaurantName
                         }}/>
-                    </div>
+                    </div> */}
 
                     {/* Checkout Form */}
                     <CheckoutForm/>
