@@ -3,20 +3,27 @@ export default class OrderPlacement {
     customerId: string;
     items: { itemId: string; quantity: number, price: number }[];
     paymentMethod: string;
+    paymentProvider?: string;
     orderType: number;
     tableNumber?: number;
     latitude?: number;
     longitude?: number;
 
     constructor(
-        branchId: string,
-        customerId: string,
-        items: { itemId: string; quantity: number; price: number; customizations: any[] }[],
-        paymentMethod: string,
-        orderType: number,
-        latitude: number,
-        longitude: number,
-        tableNumber?: number,
+        {
+            branchId, customerId, items, paymentMethod, orderType, latitude, longitude, paymentProvider, tableNumber
+        }:
+        {
+            branchId: string,
+            customerId: string,
+            items: { itemId: string; quantity: number; price: number; customizations: any[] }[],
+            paymentMethod: string,
+            orderType: number,
+            latitude: number,
+            longitude: number,
+            paymentProvider?: string,
+            tableNumber?: number,
+        }
     ) {
         this.branchId = branchId;
         this.customerId = customerId;
@@ -26,5 +33,6 @@ export default class OrderPlacement {
         this.latitude = latitude;
         this.longitude = longitude;
         this.tableNumber = tableNumber;
+        this.paymentProvider = paymentProvider;
     }
 }
