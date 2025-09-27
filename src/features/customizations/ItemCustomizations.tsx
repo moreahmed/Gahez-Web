@@ -51,6 +51,7 @@ export default function ItemCustomizations({ itemId, handleOnChange }:
                                             type="radio"
                                             name={category.id}
                                             value={choice.value}
+                                            defaultChecked={index === 0}
                                             onChange={() => handleSelectionChange(category.name, choice.value)}
                                             className="peer hidden"
                                         />

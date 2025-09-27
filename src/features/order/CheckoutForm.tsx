@@ -82,7 +82,7 @@ export default function CheckoutForm() {
 
     const [instaPayUrl, setInstaPayUrl] = useState<string | null>(null);
     const [showInstapay, setShowInstapay] = useState(false);
-    const [selectedPayment, setSelectedPayment] = useState("cash");
+    const [selectedProvider, setSelectedProvider] = useState("cash");
 
     const {reservationToken, closeReservation} = useReservationContext();
 
@@ -183,21 +183,23 @@ export default function CheckoutForm() {
 
         const formProps = event.target as typeof event.target & ICheckoutFormProps;
 
-        const orderPlacement = new OrderPlacement(
+        const orderPlacement = new OrderPlacement({
             branchId,
-            user.id,
-            carts[branchId].cartItems.map(item => ({
+            customerId: user.id,
+            items: carts[branchId].cartItems.map(item => ({
                 itemId: item.item.id,
                 quantity: item.quantity,
                 price: item.item.price,
                 customizations: item.customizations
             })),
-            formProps.paymentMethod.value,
-            tableParam || reservationToken ? OrderType.DineIn : parseInt(formProps.orderType.value),
-            userLocation!.lat,
-            userLocation!.lng,
-            tables > 0 && tableParam ? parseInt(tableParam, 10) : undefined,
-        );
+
+            paymentMethod: formProps.paymentMethod.value,
+            paymentProvider: selectedProvider,
+            orderType: tableParam || reservationToken ? OrderType.DineIn : parseInt(formProps.orderType.value),
+            latitude: userLocation!.lat,
+            longitude: userLocation!.lng,
+            tableNumber: tables > 0 && tableParam ? parseInt(tableParam, 10) : undefined,
+        });
 
         console.log(orderPlacement);
 
@@ -345,7 +347,8 @@ export default function CheckoutForm() {
                     <span className="text-xs text-text-secondary p-2">You're in a reservation that would share your table with orders</span>
                 </div>
             )}
-            <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
+            
+            {/* <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                 <h2 className="text-xl font-bold text-text-primary mb-4 flex items-center">
                     <svg className="w-5 h-5 mr-2 text-color-primary" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
@@ -383,7 +386,7 @@ export default function CheckoutForm() {
                     </div>
  
                 </div>
-            </div>
+            </div> */}
 
 
 
@@ -404,8 +407,8 @@ export default function CheckoutForm() {
                             name="paymentMethod" 
                             value="cash" 
                             id="cash" 
-                            checked={selectedPayment === "cash"}
-                            onChange={() => { setSelectedPayment("cash"); setShowInstapay(false); }}
+                            checked={selectedProvider === "cash"}
+                            onChange={() => { setSelectedProvider("cash"); setShowInstapay(false); }}
                             className="sr-only peer"
                         />
                         <div className="flex items-center p-4 border-2 border-border-light rounded-lg bg-bg-secondary peer-checked:border-color-primary peer-checked:bg-primary peer-checked:text-text-white transition-all duration-200 hover:border-border-medium">
@@ -428,8 +431,8 @@ export default function CheckoutForm() {
                                 name="paymentMethod" 
                                 value="cash" 
                                 id="instapay"
-                                checked={selectedPayment === "instapay"}
-                                onChange={() => { setSelectedPayment("instapay"); setShowInstapay(true); }}
+                                checked={selectedProvider === "instapay"}
+                                onChange={() => { setSelectedProvider("instapay"); setShowInstapay(true); }}
                                 className="sr-only peer"
                             />
                             <div className="flex items-center p-4 border-2 border-border-light rounded-lg bg-bg-secondary peer-checked:border-color-primary peer-checked:bg-primary peer-checked:text-text-white transition-all duration-200 hover:border-border-medium">
