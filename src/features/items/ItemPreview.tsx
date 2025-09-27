@@ -23,7 +23,7 @@ export default function ItemPreview(){
 
     useEffect(() => {
         const fetchItem = async () => {
-            const response = await api.get(`/Item/${itemId}`);
+            const response = await api.get(`/Item/${itemId}?branchId=${selectedBranchId}`);
             if (response.status !== 200) {
                 console.error("Failed to fetch item");
                 return;
