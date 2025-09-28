@@ -17,6 +17,10 @@ export default function ItemCustomizations({ itemId, handleOnChange }:
 
         CustomizationService.getItemCustomizations(itemId).then(customizations => {
             setCustomizations(customizations);
+            setSelectedCustomizations((prev: any) => ({
+                ...prev,
+                [customizations[0].id]: customizations[0].metadata?.choices[0].value
+            }));
         });
 
     }, [itemId]);

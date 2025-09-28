@@ -167,7 +167,7 @@ export default function Order(){
                         <div className={`relative rounded-2xl p-4 sm:p-6 text-white shadow-xl overflow-hidden bg-gradient-to-r ${
                             order.orderStatus === "Pending" ? "from-gray-400 to-gray-500" :
                             order.orderStatus === "Queued" ? "from-orange-400 to-accent" :
-                            order.orderStatus === "In Progress" ? "from-primary to-primary-light" :
+                            order.orderStatus === "InProgress" ? "from-primary to-primary-light" :
                             order.orderStatus === "Ready" ? "from-green-500 to-green-600" : 
                             order.orderStatus === "Cancelled" ? "from-red-400 to-red-500" :
                             "from-gray-400 to-gray-500"
@@ -184,14 +184,14 @@ export default function Order(){
                                         icon={
                                             order.orderStatus === "Pending" ? "mdi:clock-outline" :
                                             order.orderStatus === "Queued" ? "mdi:clipboard-list-outline" :
-                                            order.orderStatus === "In Progress" ? "mdi:chef-hat" :
+                                            order.orderStatus === "InProgress" ? "mdi:chef-hat" :
                                             order.orderStatus === "Ready" ? "mdi:check-circle" :
                                             order.orderStatus === "Cancelled" ? "mdi:close-circle-outline" :
                                               "mdi:clock-time-four-outline"} 
                                         className={`w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 flex-shrink-0 ${
                                             order.orderStatus === "Pending" ? "animate-spin" :
                                             order.orderStatus === "Queued" ? "animate-pulse" :
-                                            order.orderStatus === "In Progress" ? "animate-pulse" :
+                                            order.orderStatus === "InProgress" ? "animate-pulse" :
                                             order.orderStatus === "Ready" ? "animate-bounce" : 
                                             order.orderStatus === "Cancelled" ? "animate-shake" : 
                                             "animate-pulse"
@@ -201,7 +201,7 @@ export default function Order(){
                                         {
                                             order.orderStatus === "Pending" ? "Waiting to be Confirmed" :
                                             order.orderStatus === "Queued" ? "Order Queued" :
-                                            order.orderStatus === "In Progress" ? "Order Being Prepared" :
+                                            order.orderStatus === "InProgress" ? "Order Being Prepared" :
                                             order.orderStatus === "Ready" ? "Order Ready!" : 
                                             order.orderStatus === "Cancelled" ? "Order Cancelled" :
                                             "Order Status Unknown"
@@ -227,7 +227,7 @@ export default function Order(){
                                                 <span>Waiting in line</span>
                                             </div>
                                         </div>
-                                    ) : order.orderStatus === "In Progress" ? (
+                                    ) : order.orderStatus === "InProgress" ? (
                                         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                                             <span className="text-2xl sm:text-3xl font-bold">In Progress</span>
                                             <div className="flex items-center text-xs sm:text-sm opacity-90">
