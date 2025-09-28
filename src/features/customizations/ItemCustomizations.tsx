@@ -19,7 +19,7 @@ export default function ItemCustomizations({ itemId, handleOnChange }:
             setCustomizations(customizations);
             setSelectedCustomizations((prev: any) => ({
                 ...prev,
-                [customizations[0].id]: customizations[0].metadata?.choices[0].value
+                [customizations[0].name]: customizations[0].metadata?.choices[0].value
             }));
         });
 
