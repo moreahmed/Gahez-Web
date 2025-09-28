@@ -91,7 +91,7 @@ export default function Orders() {
     const [activeTab, setActiveTab] = useState<'ready' | 'queued'>('ready');
 
     const readyOrders = orders.filter(order => order.orderStatus === "Ready");
-    const queuedOrders = orders.filter(order => order.orderStatus === "Queued" || order.orderStatus === "In Progress" || order.orderStatus === "Pending");
+    const queuedOrders = orders.filter(order => order.orderStatus === "Queued" || order.orderStatus === "InProgress" || order.orderStatus === "Pending");
 
     useEffect(()=>{
         const fetchOrders = async () => {
