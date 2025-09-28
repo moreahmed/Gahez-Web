@@ -27,6 +27,12 @@ class BranchCart {
         );
     }
 
+    updateCartItemCustomizations (itemId: string, customizations: any) {
+        this.cartItems = this.cartItems.map(item =>
+            item.itemId === itemId ? { ...item, customizations } : item
+        );
+    }
+
     updateCartItemQuantity (itemId: string, quantity: number) {
         const item = this.cartItems.find(item => item.itemId === itemId);
         if (item) {
@@ -39,8 +45,8 @@ class BranchCart {
         }
     }
 
-    lookForItem (itemId: string): CartItem | undefined {
-        return this.cartItems.find(item => item.itemId === itemId);
+    lookForItem (itemId: string): CartItem | null {
+        return this.cartItems.find(item => item.itemId === itemId) || null;
     }
 
     clearCart () {
@@ -53,12 +59,13 @@ export interface CartContextType {
     addToCart: (branchId: string, item: CartItem) => void;
     removeFromCart: (branchId: string, itemId: string) => void;
     updateCartItem: (branchId: string, itemId: string, quantity: number, comment?: string) => void;
+    updateCartItemCustomizations: (branchId: string, itemId: string, customizations: any) => void;
     updateCartItemQuantity: (branchId: string, itemId: string, quantity: number) => void;
-    lookForItem: (branchId: string, itemId: string) => CartItem | undefined;
+    lookForItem: (branchId: string, itemId: string) => CartItem | null;
     clearCart: (branchId: string) => void;
 }
 
-const CartContext = createContext<CartContextType | undefined>(undefined);
+const CartContext = createContext<CartContextType | null>(null);
 
 export const CartProvider = ({ children }: { children: React.ReactNode }) => {
 
@@ -117,6 +124,17 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
         });
     }
 
+    const updateCartItemCustomizations = (branchId: string, itemId: string, customizations: any) => {
+        setCarts(prevCarts => {
+            const branchCart = prevCarts[branchId];
+            if (branchCart) {
+                branchCart.updateCartItemCustomizations(itemId, customizations);
+                return { ...prevCarts, [branchId]: branchCart };
+            }
+            return prevCarts;
+        });
+    }
+
     const updateCartItemQuantity = (branchId: string, itemId: string, quantity: number) => {
         setCarts(prevCarts => {
             const branchCart = prevCarts[branchId];
@@ -128,12 +146,12 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
         });
     }
 
-    const lookForItem = (branchId: string, itemId: string): CartItem | undefined => {
+    const lookForItem = (branchId: string, itemId: string): CartItem | null => {
         const branchCart = carts[branchId];
         if (branchCart) {
             return branchCart.lookForItem(itemId);
         }
-        return undefined;
+        return null;
     }
 
     const clearCart = (branchId: string) => {
@@ -148,7 +166,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     }
 
     return (
-        <CartContext.Provider value={{ carts, addToCart, removeFromCart, updateCartItem, updateCartItemQuantity, lookForItem, clearCart }}>
+        <CartContext.Provider value={{ carts, addToCart, removeFromCart, updateCartItemCustomizations, updateCartItem, updateCartItemQuantity, lookForItem, clearCart }}>
             {children}
         </CartContext.Provider>
     );

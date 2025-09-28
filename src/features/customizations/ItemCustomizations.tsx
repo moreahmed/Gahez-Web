@@ -4,14 +4,14 @@ import ICustomizationCategory from "./models/CustomizationCategory";
 import CustomizationInputType from "./models/CustomizationInputType";
 
 export default function ItemCustomizations({ itemId, handleOnChange }:
-     { itemId: string, handleOnChange: (customizations: any[]) => void }) {
+     { itemId: string, handleOnChange: (customizations: any) => void }) {
 
     const [customizations, setCustomizations] = useState<ICustomizationCategory[]>([]);
     const [selectedCustomizations, setSelectedCustomizations] = useState<any>({});
 
     useEffect(() => {
         handleOnChange(selectedCustomizations);
-    }, [selectedCustomizations, handleOnChange]);
+    }, [selectedCustomizations]);
 
     useEffect(()=> {
 
@@ -22,10 +22,10 @@ export default function ItemCustomizations({ itemId, handleOnChange }:
     }, [itemId]);
 
     function handleSelectionChange(categoryId: string, choiceValue: string) {
-        setSelectedCustomizations((prev: any) => {
-            const otherSelections = Object.entries(prev).filter(([key]) => key !== categoryId);
-            return { ...Object.fromEntries(otherSelections), [categoryId]: choiceValue };
-        });
+        setSelectedCustomizations((prev: any) => ({
+            ...prev,
+            [categoryId]: choiceValue
+        }));
     }
 
     return (

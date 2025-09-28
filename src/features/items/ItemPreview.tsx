@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import IMenuItem from "../../interfaces/IMenuItem";
 import api from "../../utils/api";
@@ -15,8 +15,8 @@ export default function ItemPreview(){
     const [item, setItem] = useState<IMenuItem | null>(null);
     const [itemInCart, setItemInCart] = useState<boolean>(false);
     const { selectedBranchId } = useBranch();
-    const { carts, addToCart, updateCartItemQuantity, lookForItem } = useCart();
-    const [customizations, setCustomizations] = useState<any[]>([]);
+    const { carts, addToCart, updateCartItemCustomizations, updateCartItemQuantity, lookForItem } = useCart();
+    const [customizations, setCustomizations] = useState<any>({});
 
     const [searchParams] = useSearchParams();
     const tableParam = searchParams.get("table");
@@ -38,7 +38,9 @@ export default function ItemPreview(){
         fetchItem();
         if (selectedBranchId && itemId) {
             const cartItem = lookForItem(selectedBranchId, itemId);
-            setItemInCart(!!cartItem);
+            if (cartItem) {
+                setItemInCart(cartItem !== null);
+            }
         }
         
     }, [itemId]);
@@ -46,7 +48,6 @@ export default function ItemPreview(){
     const handleAddToCart = () => {
         if (item && selectedBranchId && !itemInCart) {
             const cartItem = new CartItem(item.id, item, "", 1, customizations);
-            console.log("Adding to cart:", cartItem);
             addToCart(selectedBranchId, cartItem);
             setItemInCart(true);
         }
@@ -67,9 +68,12 @@ export default function ItemPreview(){
         }
     }
 
-    const handleCustomizationsChange = (customizations: any[]) => {
+    const handleCustomizationsChange = useCallback((customizations: any) => {
         setCustomizations(customizations);
-    }
+        if (item && selectedBranchId && itemInCart) {
+            updateCartItemCustomizations(selectedBranchId, item.id, customizations);
+        }
+    }, [item, selectedBranchId, itemInCart, updateCartItemCustomizations]);
 
     return (
         <div className="p-6">
