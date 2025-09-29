@@ -86,8 +86,8 @@ export default function Order(){
                         {/* Estimated Time Card - Special Design */}
                         <div className={`relative rounded-2xl p-6 text-white shadow-xl overflow-hidden bg-gradient-to-r ${
                             order.orderStatus === "Pending" ? "from-gray-400 to-gray-500" :
-                            order.orderStatus === "Queued" ? "from-orange-400 to-accent" :
-                            order.orderStatus === "In Progress" ? "from-primary to-primary-light" :
+                            // order.orderStatus === "Queued" ? "from-orange-400 to-accent" :
+                            order.orderStatus === "Queued" ? "from-primary to-primary-light" :
                             order.orderStatus === "Ready" ? "from-green-500 to-green-600" : 
                             order.orderStatus === "Cancelled" ? "from-red-400 to-red-500" :
                             "from-gray-400 to-gray-500"
@@ -103,15 +103,13 @@ export default function Order(){
                                     <Icon 
                                         icon={
                                             order.orderStatus === "Pending" ? "mdi:clock-outline" :
-                                            order.orderStatus === "Queued" ? "mdi:clipboard-list-outline" :
-                                            order.orderStatus === "In Progress" ? "mdi:chef-hat" :
+                                            order.orderStatus === "Queued" ? "mdi:truck-fast" :
                                             order.orderStatus === "Ready" ? "mdi:check-circle" :
                                             order.orderStatus === "Cancelled" ? "mdi:close-circle-outline" :
                                               "mdi:clock-time-four-outline"} 
                                         className={`w-6 h-6 mr-3 ${
                                             order.orderStatus === "Pending" ? "animate-spin" :
-                                            order.orderStatus === "Queued" ? "animate-pulse" :
-                                            order.orderStatus === "In Progress" ? "animate-pulse" :
+                                            order.orderStatus === "Queued" ? "deliver:truck-fast" :
                                             order.orderStatus === "Ready" ? "animate-bounce" : 
                                             order.orderStatus === "Cancelled" ? "animate-shake" : 
                                             "animate-pulse"
@@ -120,7 +118,7 @@ export default function Order(){
                                     <h2 className="text-lg font-semibold">
                                         {
                                             order.orderStatus === "Pending" ? "Waiting to be Confirmed" :
-                                            order.orderStatus === "Queued" ? "Order at the Pharmacy" :
+                                            order.orderStatus === "Queued" ? "Your Order on the Way" :
                                             order.orderStatus === "Ready" ? "Order Ready!" : 
                                             order.orderStatus === "Cancelled" ? "Order Cancelled" :
                                             "Order Status Unknown"
@@ -140,18 +138,10 @@ export default function Order(){
                                         </div>
                                     ) : order.orderStatus === "Queued" ? (
                                         <div className="flex items-center">
-                                            <span className="text-3xl font-bold mr-3">Waiting</span>
+                                            <span className="text-2xl font-bold mr-3">In Transit</span>
                                             <div className="flex items-center text-sm opacity-90">
-                                                <Icon icon="mdi:clock-alert" className="w-5 h-5 mr-2 animate-pulse" />
-                                                Getting your order
-                                            </div>
-                                        </div>
-                                    ) : order.orderStatus === "In Progress" ? (
-                                        <div className="flex items-center">
-                                            <span className="text-3xl font-bold mr-3">In Progress</span>
-                                            <div className="flex items-center text-sm opacity-90">
-                                                <Icon icon="mdi:chef-hat" className="w-5 h-5 mr-2 animate-pulse" />
-                                                Preparing your order
+                                                <Icon icon="mdi:truck-fast" className="w-5 h-5 mr-2 animate-pulse" />
+                                                Our rider is on the way
                                             </div>
                                         </div>
                                     ) : order.orderStatus === "Ready" ? (
@@ -190,7 +180,7 @@ export default function Order(){
                                     <Icon icon="mdi:information-outline" className="w-6 h-6 mr-2 text-color-primary" />
                                     Order Information
                                 </h2>
-                                <div className={`flex items-center px-4 py-2 rounded-full font-medium text-sm ${
+                                <div className={`flex items-center px-4 py-2 rounded-full font-medium text-xs ${
                                     order.orderStatus === "Ready" 
                                         ? "bg-green-100 text-green-800" 
                                         : "bg-yellow-100 text-yellow-800"
@@ -199,7 +189,7 @@ export default function Order(){
                                         icon={order.orderStatus === "Ready" ? "mdi:check-circle" : "mdi:clock-outline"} 
                                         className="w-4 h-4 mr-2" 
                                     />
-                                    {order.orderStatus}
+                                    {order.orderStatus == "Queued" ? "Delivering" : order.orderStatus}
                                 </div>
                             </div>
 
