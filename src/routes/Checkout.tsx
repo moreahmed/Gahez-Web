@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import CheckoutForm from "../features/order/CheckoutForm";
+import OrderSummary from "../features/order/OrderSummary";
 import Map from "../components/Map";
 
 export default function Checkout() {
@@ -26,27 +27,31 @@ export default function Checkout() {
     }, [])
 
     return (
-        <div className="min-h-screen bg-bg-secondary p-4 md:p-6">
-            <div className="max-w-4xl mx-auto">
-                {/* Header */}
-                <div className="mb-6 md:mb-8">
-                    <div className="flex items-center space-x-3 mb-2">
-                        
-                        <h1 className="text-2xl md:text-3xl font-bold text-color-primary font-heading">
-                            Checkout
-                        </h1>
-                    </div>
-                    <p className="text-text-secondary text-sm md:text-base">
+        <div className="min-h-screen bg-bg-secondary">
+            {/* Header */}
+            <div className="bg-bg-card border-b border-border-light">
+                <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+                    <h1 className="text-2xl md:text-3xl font-bold text-color-primary font-heading">
+                        Checkout
+                    </h1>
+                    <p className="text-text-secondary text-sm md:text-base mt-1">
                         Complete your order details below
                     </p>
                 </div>
+            </div>
 
+            <div className="max-w-4xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
                 <div className="space-y-6">
-                    {/* Map Section - Commented out for now */}
-                    <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
-                        <h2 className="text-xl font-bold text-text-primary mb-4">Delivery Location</h2>
-                        <Map zoom={16}/>
+                    {/* Map Section */}
+                    <div className="bg-bg-card rounded-lg border border-border-light shadow-sm p-4 md:p-6">
+                        <h2 className="text-lg font-semibold text-text-primary mb-4">Delivery Location</h2>
+                        <div className=" rounded-lg overflow-hidden">
+                            <Map height="200px" zoom={16}/>
+                        </div>
                     </div>
+
+                    {/* Order Summary Component */}
+                    <OrderSummary pharmacyId={pharmacyId} />
 
                     {/* Checkout Form */}
                     <CheckoutForm/>

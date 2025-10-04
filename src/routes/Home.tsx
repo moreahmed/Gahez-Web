@@ -86,7 +86,7 @@ export default function Home(){
                                 <img src="/logo.png" alt="MediStore Logo" className="w-full h-full object-contain" />
                             </div>
                             <div>
-                                <h1 className="text-xl font-bold text-color-primary font-heading">Green City Med</h1>
+                                <h1 className="text-xl font-bold text-primary font-heading">Green City Med</h1>
                                 <p className="text-xs text-text-muted">Welcome back, {user?.email.split('@')[0]}</p>
                             </div>
                         </div>
@@ -253,14 +253,7 @@ export default function Home(){
                                             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-12 text-center">
                                                 <Icon icon="icon-park-solid:medicine-bottle-off" className="w-16 h-16 text-text-muted mx-auto mb-4" />
                                                 <h3 className="text-lg font-bold text-text-primary mb-2">No orders yet</h3>
-                                                <p className="text-text-secondary mb-4">Start your health journey by placing your first order!</p>
-                                                <Link 
-                                                    to="/branches" 
-                                                    className="inline-flex items-center px-6 py-3 bg-color-primary text-white rounded-lg hover:bg-primary-light transition-colors duration-200"
-                                                >
-                                                    <Icon icon="icon-park-solid:pharmacy" className="w-5 h-5 mr-2" />
-                                                    Browse Pharmacies
-                                                </Link>
+                                                
                                             </div>
                                         ) : (
                                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -276,7 +269,7 @@ export default function Home(){
                     {activeTab === 'categories' && (
                         <div className="space-y-6">
                             <div className="flex items-center justify-between mb-6">
-                                <h2 className="text-xl font-bold text-text-primary">My Categories</h2>
+                                <h2 className="text-xl font-bold text-text-primary">Categories</h2>
                                 <Link to="/categories" className="text-sm text-text-secondary hover:text-primary">See All</Link>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

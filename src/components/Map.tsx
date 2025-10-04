@@ -87,14 +87,14 @@ export default function Map({
     return (
         <div className={`bg-bg-card rounded-xl border border-border-light shadow-shadow-md overflow-hidden ${className}`}>
             {/* Map Header */}
-            <div className="bg-gradient-to-r from-primary to-primary-light p-4">
+            <div className="bg-gradient-to-r from-primary to-primary-light p-3">
                 <div className="flex items-center space-x-3">
                     <div className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
-                        <Icon icon="mdi:map-marker" className="w-5 h-5 text-primary" />
+                        <Icon icon="mdi:map-marker" className="size-4 text-primary" />
                     </div>
                     <div>
-                        <h3 className="text-white font-semibold">Location Map</h3>
-                        <p className="text-white text-opacity-80 text-sm">Find your way</p>
+                        <h3 className="text-white font-semibold text-sm">Location Map</h3>
+                        <p className="text-white text-opacity-80 text-xs">Find your way</p>
                     </div>
                 </div>
             </div>
@@ -129,21 +129,11 @@ export default function Map({
                         />
                     )}
                 </GoogleMap>
-
-                {/* Legend */}
-                <div className="absolute bottom-4 left-4 bg-bg-card bg-opacity-95 backdrop-blur-sm border border-border-light rounded-lg shadow-shadow-sm p-3">
-                    <div className="flex items-center space-x-2 text-sm">
-                        <Icon icon="mdi:map-marker" className="w-4 h-4 text-primary" />
-                        <span className="text-text-secondary">Branch Location</span>
-                        <span className="inline-block w-3 h-3 rounded-full bg-blue-600 ml-4 mr-1"></span>
-                        <span className="text-text-secondary">Your Location</span>
-                    </div>
-                </div>
             </div>
 
             {/* Map Footer */}
             <div className="bg-bg-secondary p-3 border-t border-border-light">
-                <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center space-x-2 text-text-muted">
                         <Icon icon="mdi:information-outline" className="w-4 h-4" />
                         <span>Click and drag to explore</span>
