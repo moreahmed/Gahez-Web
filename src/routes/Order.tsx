@@ -88,7 +88,7 @@ export default function Order(){
                             order.orderStatus === "Pending" ? "from-gray-400 to-gray-500" :
                             // order.orderStatus === "Queued" ? "from-orange-400 to-accent" :
                             order.orderStatus === "Queued" ? "from-primary to-primary-light" :
-                            order.orderStatus === "Ready" ? "from-green-500 to-green-600" : 
+                            order.orderStatus === "Delivered" ? "from-green-500 to-green-600" : 
                             order.orderStatus === "Cancelled" ? "from-red-400 to-red-500" :
                             "from-gray-400 to-gray-500"
                         }`}>
@@ -104,13 +104,13 @@ export default function Order(){
                                         icon={
                                             order.orderStatus === "Pending" ? "mdi:clock-outline" :
                                             order.orderStatus === "Queued" ? "mdi:truck-fast" :
-                                            order.orderStatus === "Ready" ? "mdi:check-circle" :
+                                            order.orderStatus === "Delivered" ? "mdi:check-circle" :
                                             order.orderStatus === "Cancelled" ? "mdi:close-circle-outline" :
                                               "mdi:clock-time-four-outline"} 
                                         className={`w-6 h-6 mr-3 ${
                                             order.orderStatus === "Pending" ? "animate-spin" :
                                             order.orderStatus === "Queued" ? "deliver:truck-fast" :
-                                            order.orderStatus === "Ready" ? "animate-bounce" : 
+                                            order.orderStatus === "Delivered" ? "animate-bounce" : 
                                             order.orderStatus === "Cancelled" ? "animate-shake" : 
                                             "animate-pulse"
                                         }`} 
@@ -119,7 +119,7 @@ export default function Order(){
                                         {
                                             order.orderStatus === "Pending" ? "Waiting to be Confirmed" :
                                             order.orderStatus === "Queued" ? "Your Order on the Way" :
-                                            order.orderStatus === "Ready" ? "Order Ready!" : 
+                                            order.orderStatus === "Delivered" ? "Order Delivered!" : 
                                             order.orderStatus === "Cancelled" ? "Order Cancelled" :
                                             "Order Status Unknown"
                                         }
@@ -144,12 +144,12 @@ export default function Order(){
                                                 Our rider is on the way
                                             </div>
                                         </div>
-                                    ) : order.orderStatus === "Ready" ? (
+                                    ) : order.orderStatus === "Delivered" ? (
                                         <div className="flex items-center">
-                                            <span className="text-3xl font-bold mr-3">Ready</span>
+                                            <span className="text-3xl font-bold mr-3">Delivered</span>
                                             <div className="flex items-center text-sm opacity-90">
                                                 <Icon icon="mdi:party-popper" className="w-5 h-5 mr-2 animate-pulse" />
-                                                Pick up your order now!
+                                                Get well soon!
                                             </div>
                                         </div>
                                     )
