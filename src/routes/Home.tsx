@@ -56,6 +56,7 @@ export default function Home(){
             const response = await api.get('/Order/customer');
             if (response.status === 200) {
                 const orders = response.data as IOrder[];
+                console.log("Fetched orders:", orders);
                 
                 // Separate active orders (Ready/Queued) from completed ones
                 const active = orders.filter(order => 
