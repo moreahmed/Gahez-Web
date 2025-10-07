@@ -62,12 +62,6 @@ function OrderCard({ order }: { order: IOrder }) {
                         <Icon icon={order.paymentMethod === "Cash" ? "mdi:cash" : "mdi:credit-card"} className="w-4 h-4 mr-2" />
                         {order.paymentMethod}
                     </div>
-                    {order.tableNumber && (
-                        <div className="flex items-center text-text-secondary">
-                            <Icon icon="mdi:table-chair" className="w-4 h-4 mr-2" />
-                            Table {order.tableNumber}
-                        </div>
-                    )}
                 </div>
 
                 {/* Payment Status */}
@@ -91,7 +85,7 @@ export default function Orders() {
     const [activeTab, setActiveTab] = useState<'ready' | 'queued'>('ready');
 
     const readyOrders = orders.filter(order => order.orderStatus === "Ready");
-    const queuedOrders = orders.filter(order => order.orderStatus === "Queued");
+    const queuedOrders = orders.filter(order => order.orderStatus !== "Ready" && order.orderStatus !== "Cancelled");
 
     useEffect(()=>{
         const fetchOrders = async () => {
@@ -191,7 +185,7 @@ export default function Orders() {
                                 <div className="space-y-4">
                                     {queuedOrders.length === 0 ? (
                                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-12 text-center">
-                                            <Icon icon="mdi:chef-hat" className="w-16 h-16 text-text-muted mx-auto mb-4" />
+                                            <Icon icon="mdi:clock-outline" className="w-16 h-16 text-text-muted mx-auto mb-4" />
                                             <p className="text-xl text-text-secondary mb-2">No queued orders</p>
                                             <p className="text-text-muted">Orders being prepared will appear here.</p>
                                         </div>
