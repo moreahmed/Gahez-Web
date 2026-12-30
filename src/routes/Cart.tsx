@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useCart } from "../features/cart/CartContext";
 import { useEffect, useState } from "react";
 import api from "../utils/api";
@@ -8,7 +8,10 @@ export default function Cart(){
 
     const { branchId } = useParams<{ branchId: string }>();
     const [isBranchOpen, setIsBranchOpen] = useState<boolean | null>(null);
+    const [taxFee, setTaxFee] = useState(0);
     const [checkingBranchStatus, setCheckingBranchStatus] = useState(true);
+    const [searchParams] = useSearchParams();
+    const tableParam = searchParams.get("table");
 
     if (!branchId) {
         return (
@@ -47,6 +50,19 @@ export default function Cart(){
                 setCheckingBranchStatus(false);
             }
         };
+
+        const fetchTaxFee = async () => {
+            try {
+                const response = await api.get(`/OrderTax/get-by-branch/${branchId}`);
+                if (response.status === 200) {
+                    setTaxFee(response.data.tax);
+                }
+            } catch (error) {
+                console.error("Error fetching tax fee:", error);
+            }
+        };
+
+        fetchTaxFee();
 
         checkBranchStatus();
     }, [branchId]);
@@ -134,7 +150,7 @@ export default function Cart(){
                         {/* Add More Items Button */}
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-4 md:p-6">
                             <Link 
-                                to={`/branch/${branchId}`}
+                                to={`/branch/${branchId}?${tableParam ? `table=${tableParam}` : ''}`}
                                 className="w-full flex items-center justify-center space-x-2 bg-bg-secondary text-text-primary border border-border-light py-3 md:py-4 rounded-lg font-medium text-base md:text-lg hover:bg-color-primary hover:text-white hover:border-color-primary transition-all duration-200"
                             >
                                 <Icon icon="mdi:plus-circle-outline" className="w-5 h-5" />
@@ -153,13 +169,13 @@ export default function Cart(){
                                 
                                 <div className="flex justify-between items-center">
                                     <span className="text-text-secondary text-sm md:text-base">Tax</span>
-                                    <span className="text-text-primary font-medium text-sm md:text-base">0.00 L.E</span>
+                                    <span className="text-text-primary font-medium text-sm md:text-base">{taxFee*100} %</span>
                                 </div>
                                 
                                 <div className="border-t border-border-light pt-3 mt-4">
                                     <div className="flex justify-between items-center">
                                         <span className="text-base md:text-lg font-bold text-text-primary">Total</span>
-                                        <span className="text-lg md:text-xl font-bold text-color-primary">{totalAmount.toFixed(2)} L.E</span>
+                                        <span className="text-lg md:text-xl font-bold text-color-primary">{(totalAmount + (totalAmount * taxFee)).toFixed(2)} L.E</span>
                                     </div>
                                 </div>
                             </div>
@@ -188,7 +204,7 @@ export default function Cart(){
                                 </div>
                             ) : (
                                 <Link 
-                                    to={`/checkout/${branchId}`}
+                                    to={`/checkout/${branchId}${tableParam ? `?table=${tableParam}` : ''}`}
                                     className="w-full mt-6 bg-color-primary bg-primary text-white py-3 md:py-4 rounded-lg font-semibold text-base md:text-lg hover:bg-color-primary-light transition-all duration-200 shadow-lg flex items-center justify-center"
                                 >
                                     Proceed to Checkout

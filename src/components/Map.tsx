@@ -1,66 +1,75 @@
+import { useEffect, useState } from "react";
 import { GoogleMap, Marker, useJsApiLoader } from "@react-google-maps/api";
 import { Icon } from "@iconify/react";
 
 interface MapProps {
     height?: string;
-    markers?: Array<{
-        lat: number;
-        lng: number;
-        title?: string;
-        id?: string;
-    }>;
     center?: {
         lat: number;
         lng: number;
     };
     zoom?: number;
     className?: string;
+    branchLocation: {
+        lat: number;
+        lng: number;
+        iconUrl?: string;
+        title?: string;
+    };
 }
+
+const USER_MARKER_SVG = encodeURIComponent(`
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="20" cy="20" r="10" fill="#2563eb" fill-opacity="0.3">
+    <animate attributeName="r" from="10" to="18" dur="1.2s" repeatCount="indefinite" />
+    <animate attributeName="opacity" from="0.5" to="0" dur="1.2s" repeatCount="indefinite" />
+  </circle>
+  <circle cx="20" cy="20" r="7" fill="#2563eb" />
+  <circle cx="20" cy="20" r="4" fill="#fff" fill-opacity="0.8"/>
+</svg>
+`);
 
 export default function Map({ 
     height = "500px", 
-    markers = [], 
-    center = { lat: 30.0444, lng: 31.2357 }, 
-    zoom = 12,
-    className = ""
+    center, 
+    zoom = 15,
+    className = "",
+    branchLocation
 }: MapProps) {
     const { isLoaded, loadError } = useJsApiLoader({
         googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY
     });
 
-    // Custom map styles to match app theme
-    const mapStyles = [
-        {
-            featureType: "all",
-            elementType: "geometry",
-            stylers: [{ color: "#f5f5f5" }]
-        },
-        {
-            featureType: "water",
-            elementType: "geometry",
-            stylers: [{ color: "#c9c9c9" }]
-        },
-        {
-            featureType: "road",
-            elementType: "geometry",
-            stylers: [{ color: "#ffffff" }]
-        },
-        {
-            featureType: "road",
-            elementType: "labels.text.fill",
-            stylers: [{ color: "#6b7280" }]
-        },
-        {
-            featureType: "poi",
-            elementType: "geometry",
-            stylers: [{ color: "#eeeeee" }]
-        },
-        {
-            featureType: "poi.park",
-            elementType: "geometry",
-            stylers: [{ color: "#e5e7eb" }]
+    // User location state
+    const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+
+    useEffect(() => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+                () => setUserLocation(null)
+            );
         }
+    }, []);
+
+    const mapStyles = [
+        { featureType: "all", elementType: "geometry", stylers: [{ color: "#f5f5f5" }] },
+        { featureType: "water", elementType: "geometry", stylers: [{ color: "#c9c9c9" }] },
+        { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
+        { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#6b7280" }] },
+        { featureType: "poi", elementType: "geometry", stylers: [{ color: "#eeeeee" }] },
+        { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#e5e7eb" }] }
     ];
+
+    // Center map between user and branch if both exist, else fallback to branch
+    const mapCenter =
+        center ||
+        (userLocation && branchLocation
+            ? {
+                  lat: (userLocation.lat + branchLocation.lat) / 2,
+                  lng: (userLocation.lng + branchLocation.lng) / 2,
+              }
+            : branchLocation);
 
     if (loadError) {
         return (
@@ -98,7 +107,7 @@ export default function Map({
                     </div>
                     <div>
                         <h3 className="text-white font-semibold">Location Map</h3>
-                        <p className="text-white text-opacity-80 text-sm">Find nearby restaurants</p>
+                        <p className="text-white text-opacity-80 text-sm">Find your way</p>
                     </div>
                 </div>
             </div>
@@ -106,7 +115,7 @@ export default function Map({
             {/* Map Container */}
             <div className="relative">
                 <GoogleMap
-                    center={center}
+                    center={mapCenter}
                     zoom={zoom}
                     mapContainerStyle={{ 
                         width: "100%", 
@@ -119,29 +128,42 @@ export default function Map({
                         backgroundColor: "#f5f5f5"
                     }}
                 >
-                    {/* Default marker if no custom markers provided */}
-                    {markers.length === 0 && (
-                        <Marker 
-                            position={center}
-                            title="Default Location"
+                    {/* Branch marker */}
+                    <Marker
+                        position={{ lat: branchLocation.lat, lng: branchLocation.lng }}
+                        title={branchLocation.title || "Branch Location"}
+                        icon={
+                            branchLocation.iconUrl
+                                ? {
+                                    url: branchLocation.iconUrl,
+                                    scaledSize: new window.google.maps.Size(40, 40),
+                                    anchor: new window.google.maps.Point(20, 40)
+                                }
+                                : undefined
+                        }
+                    />
+
+                    {/* User location animated marker */}
+                    {userLocation && (
+                        <Marker
+                            position={userLocation}
+                            title="Your Location"
+                            icon={{
+                                url: `data:image/svg+xml;utf8,${USER_MARKER_SVG}`,
+                                scaledSize: new window.google.maps.Size(40, 40),
+                                anchor: new window.google.maps.Point(20, 20)
+                            }}
                         />
                     )}
-                    
-                    {/* Custom markers */}
-                    {markers.map((marker, index) => (
-                        <Marker
-                            key={marker.id || index}
-                            position={{ lat: marker.lat, lng: marker.lng }}
-                            title={marker.title || `Location ${index + 1}`}
-                        />
-                    ))}
                 </GoogleMap>
 
                 {/* Legend */}
                 <div className="absolute bottom-4 left-4 bg-bg-card bg-opacity-95 backdrop-blur-sm border border-border-light rounded-lg shadow-shadow-sm p-3">
                     <div className="flex items-center space-x-2 text-sm">
                         <Icon icon="mdi:map-marker" className="w-4 h-4 text-primary" />
-                        <span className="text-text-secondary">Restaurant Locations</span>
+                        <span className="text-text-secondary">Branch Location</span>
+                        <span className="inline-block w-3 h-3 rounded-full bg-blue-600 ml-4 mr-1"></span>
+                        <span className="text-text-secondary">Your Location</span>
                     </div>
                 </div>
             </div>

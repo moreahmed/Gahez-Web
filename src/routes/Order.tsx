@@ -1,15 +1,27 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import IOrder from "../features/order/IOrder";
 import api from "../utils/api";
 import { Icon } from "@iconify/react";
+import AuthCodeInput from "../features/2FA/TwoFA";
+import OrderCustomization from "../features/customizations/models/OrderCustomization.Model";
+import CustomizationService from "../features/customizations/CustomizationService";
+import TableReservationService from "../features/table-reservation/TableReservation.service";
+import { useReservationContext } from "../features/table-reservation/share-reservation/Reservation.context";
+import ShareReservationService from "../features/table-reservation/share-reservation/ShareReservation.Service";
 
 export default function Order(){
 
     const { orderId } = useParams<{ orderId: string }>();
     const [order, setOrder] = useState<IOrder | null>(null);
-    const [remainingTime, setRemainingTime] = useState<string | null>(null);
-    const [isOverTime, setIsOverTime] = useState(false);
+    const [customization, setCustomization] = useState<OrderCustomization | null>(null);
+    const [reservationId, setReservationId] = useState<string | null>(null);
+    const [taxFee, setTaxFee] = useState(0);
+    const { openReservation } = useReservationContext();
+    const navigate = useNavigate();
+    
+    // const [remainingTime, setRemainingTime] = useState<string | null>(null);
+    // const [isOverTime, setIsOverTime] = useState(false);
 
     if (!orderId) {
         return <div>Error: Order ID is missing.</div>;
@@ -19,14 +31,64 @@ export default function Order(){
         const fetchOrder = async () => {
             try {
                 const response = await api(`/Order/detailed/${orderId}`);
+                await fetchTaxFee(response.data.branchId);
                 setOrder(response.data);
             } catch (error) {
                 console.error("Error fetching order:", error);
             }
         };
 
+        const fetchReservationId = async () => {
+            try {
+                const id = await TableReservationService.getReservationOfOrder(orderId);
+                setReservationId(id);
+            } catch (err) {
+                console.error("Error fetching reservation ID:", err);
+            }
+        };
+
+        const fetchTaxFee = async (branchId: string) => {
+            try {
+                const response = await api.get(`/OrderTax/get-by-branch/${branchId}`);
+                setTaxFee(response.data.tax);
+            } catch (err) {
+                console.error("Error fetching tax fee:", err);
+            }
+        };
+
         fetchOrder();
+        fetchReservationId();
     }, [orderId]);
+
+    const handleOpeningReservationGroup = async () => {
+        if(reservationId){
+            try {
+                const shareLink = await ShareReservationService.generateShareLink(reservationId);
+                const token = ShareReservationService.extractTokenFromLink(shareLink);
+                if (!token) throw new Error("Invalid share link, token not found");
+                openReservation(token);
+
+                navigate(`/reservation/${reservationId}`);
+            } catch (err) {
+                console.error("Error fetching reservation token:", err);
+            }
+        }
+    };
+
+    useEffect(()=> {
+        if(order){
+            const fetchCustomization = async () => {
+                try {
+                    const customization = await CustomizationService.getOrderCustomizations(order.orderId);
+                    setCustomization(new OrderCustomization(customization));
+                } catch (error) {
+                    console.error("Error fetching customization:", error);
+                }
+            };
+
+            fetchCustomization();
+        }
+    }, [order]);
 
     useEffect(() => {
         if (order == null) return;
@@ -36,13 +98,13 @@ export default function Order(){
                 const response = await api(`/Order/branch/${order.branchId}/estimated_time/${orderId}`);
                 const estimatedTime = response.data.estimatedTime;
                 if (estimatedTime !== null) {
-                    if (estimatedTime < 0) {
-                        setRemainingTime("Please wait a little");
-                        setIsOverTime(true);
-                    } else {
-                        setRemainingTime(`${estimatedTime} min`);
-                        setIsOverTime(false);
-                    }
+                    // if (estimatedTime < 0) {
+                    //     setRemainingTime("Please wait a little");
+                    //     setIsOverTime(true);
+                    // } else {
+                    //     setRemainingTime(`${estimatedTime} min`);
+                    //     setIsOverTime(false);
+                    // }
                 }
             } catch (error) {
                 console.error("Error fetching estimated time:", error);
@@ -53,7 +115,7 @@ export default function Order(){
     }, [order]);
 
     const handleCancelOrder = async () => {
-        if (order?.orderStatus === "queued" && orderId) {
+        if ((order?.orderStatus === "Queued" || order?.orderStatus === "Pending") && orderId) {
             try {
                 await api.put(`/Order/cancel/${orderId}`); // Mock API call to cancel the order
                 console.log("Order cancelled successfully");
@@ -65,8 +127,27 @@ export default function Order(){
         }
     };
 
+    const handleAuthCodeSubmit = async (code: string) => {
+        try {
+            const res = await api.put('/BranchAttendance/confirm-table', {
+                branchId: order?.branchId,
+                orderId: order?.orderId,
+                tableNumber: order?.tableNumber,
+                authCode: code
+            });
+
+            if (res.status === 200) {
+                const response = await api(`/Order/detailed/${orderId}`);
+                setOrder(response.data);
+            }
+        }
+        catch(err){
+            console.error("Error submitting auth code:", err);
+        }
+    };
+
     return (
-        <div className="min-h-screen bg-bg-secondary p-4 md:p-6">
+        <div className="min-h-screen bg-bg-secondary p-5 md:p-6">
             <div className="max-w-4xl mx-auto">
                 
                 {/* Header */}
@@ -83,81 +164,129 @@ export default function Order(){
                     <div className="space-y-6">
                         
                         {/* Estimated Time Card - Special Design */}
-                        <div className={`relative rounded-2xl p-6 text-white shadow-xl overflow-hidden ${
-                            order.orderStatus === "Ready" 
-                                ? "bg-gradient-to-r from-green-500 to-green-400" 
-                                : isOverTime
-                                ? "bg-gradient-to-r from-red-500 to-red-400"
-                                : "bg-gradient-to-r from-primary to-primary-light"
+                        <div className={`relative rounded-2xl p-4 sm:p-6 text-white shadow-xl overflow-hidden bg-gradient-to-r ${
+                            order.orderStatus === "Pending" ? "from-gray-400 to-gray-500" :
+                            order.orderStatus === "Queued" ? "from-orange-400 to-accent" :
+                            order.orderStatus === "InProgress" ? "from-primary to-primary-light" :
+                            order.orderStatus === "Ready" ? "from-green-500 to-green-600" : 
+                            order.orderStatus === "Cancelled" ? "from-red-400 to-red-500" :
+                            "from-gray-400 to-gray-500"
                         }`}>
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
-                            <div className="absolute bottom-0 left-0 w-24 h-24 bg-white opacity-5 rounded-full -ml-12 -mb-12"></div>
+
+                            <div className="absolute top-0 right-0 w-20 h-20 sm:w-32 sm:h-32 bg-white opacity-10 rounded-full -mr-10 sm:-mr-16 -mt-10 sm:-mt-16"></div>
+
+                            <div className="absolute bottom-0 left-0 w-16 h-16 sm:w-24 sm:h-24 bg-white opacity-5 rounded-full -ml-8 sm:-ml-12 -mb-8 sm:-mb-12"></div>
+
                             <div className="relative z-10">
+
                                 <div className="flex items-center mb-2">
                                     <Icon 
-                                        icon={order.orderStatus === "Ready" ? "mdi:check-circle" : 
-                                              isOverTime ? "mdi:alert-circle" : "mdi:clock-time-four-outline"} 
-                                        className={`w-6 h-6 mr-3 ${
+                                        icon={
+                                            order.orderStatus === "Pending" ? "mdi:clock-outline" :
+                                            order.orderStatus === "Queued" ? "mdi:clipboard-list-outline" :
+                                            order.orderStatus === "InProgress" ? "mdi:chef-hat" :
+                                            order.orderStatus === "Ready" ? "mdi:check-circle" :
+                                            order.orderStatus === "Cancelled" ? "mdi:close-circle-outline" :
+                                              "mdi:clock-time-four-outline"} 
+                                        className={`w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 flex-shrink-0 ${
+                                            order.orderStatus === "Pending" ? "animate-spin" :
+                                            order.orderStatus === "Queued" ? "animate-pulse" :
+                                            order.orderStatus === "InProgress" ? "animate-pulse" :
                                             order.orderStatus === "Ready" ? "animate-bounce" : 
-                                            isOverTime ? "animate-pulse" : "animate-pulse"
+                                            order.orderStatus === "Cancelled" ? "animate-shake" : 
+                                            "animate-pulse"
                                         }`} 
                                     />
-                                    <h2 className="text-lg font-semibold">
-                                        {order.orderStatus === "Ready" ? "Order Ready!" : 
-                                         isOverTime ? "Over Estimated Time" : "Estimated Preparation Time"}
+                                    <h2 className="text-base sm:text-lg font-semibold">
+                                        {
+                                            order.orderStatus === "Pending" ? "Waiting to be Confirmed" :
+                                            order.orderStatus === "Queued" ? "Order Queued" :
+                                            order.orderStatus === "InProgress" ? "Order Being Prepared" :
+                                            order.orderStatus === "Ready" ? "Order Ready!" : 
+                                            order.orderStatus === "Cancelled" ? "Order Cancelled" :
+                                            "Order Status Unknown"
+                                        }
                                     </h2>
                                 </div>
-                                <div className="flex items-center">
-                                    {order.orderStatus === "Ready" ? (
-                                        <div className="flex items-center">
-                                            <span className="text-3xl font-bold mr-3">Ready</span>
-                                            <div className="flex items-center text-sm opacity-90">
-                                                <Icon icon="mdi:party-popper" className="w-5 h-5 mr-2 animate-pulse" />
-                                                Pick up your order now!
+
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0">
+                                    {
+                                        order.orderStatus === "Pending" ? (
+                                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                                            <span className="text-2xl sm:text-3xl font-bold">Pending</span>
+                                            <div className="flex items-center text-xs sm:text-sm opacity-90">
+                                                <Icon icon="mdi:clock-alert" className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 animate-pulse flex-shrink-0" />
+                                                <span>Waiting for confirmation</span>
                                             </div>
                                         </div>
-                                    ) : isOverTime ? (
-                                        <div className="flex items-center">
-                                            <span className="text-xl font-bold mr-3">{remainingTime}</span>
-                                            <div className="flex items-center text-sm opacity-90">
-                                                <Icon icon="mdi:clock-alert" className="w-5 h-5 mr-2 animate-pulse" />
-                                                Still being prepared
+                                    ) : order.orderStatus === "Queued" ? (
+                                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                                            <span className="text-2xl sm:text-3xl font-bold">Queued</span>
+                                            <div className="flex items-center text-xs sm:text-sm opacity-90">
+                                                <Icon icon="mdi:clock-alert" className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 animate-pulse flex-shrink-0" />
+                                                <span>Waiting in line</span>
+                                            </div>
+                                        </div>
+                                    ) : order.orderStatus === "InProgress" ? (
+                                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                                            <span className="text-2xl sm:text-3xl font-bold">In Progress</span>
+                                            <div className="flex items-center text-xs sm:text-sm opacity-90">
+                                                <Icon icon="mdi:chef-hat" className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 animate-pulse flex-shrink-0" />
+                                                <span>Preparing your order</span>
+                                            </div>
+                                        </div>
+                                    ) : order.orderStatus === "Ready" ? (
+                                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                                            <span className="text-2xl sm:text-3xl font-bold">Ready</span>
+                                            <div className="flex items-center text-xs sm:text-sm opacity-90">
+                                                <Icon icon="mdi:party-popper" className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 animate-pulse flex-shrink-0" />
+                                                <span>Pick up your order now!</span>
+                                            </div>
+                                        </div>
+                                    )
+                                    : order.orderStatus === "Cancelled" ? (
+                                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                                            <span className="text-2xl sm:text-3xl font-bold">Cancelled</span>
+                                            <div className="flex items-center text-xs sm:text-sm opacity-90">
+                                                <Icon icon="mdi:cancel" className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 animate-pulse flex-shrink-0" />
+                                                <span>Your order has been cancelled.</span>
                                             </div>
                                         </div>
                                     ) : (
                                         <>
-                                            <span className="text-3xl font-bold mr-2">
+                                            {/* <span className="text-2xl sm:text-3xl font-bold mr-2">
                                                 {remainingTime || "..."}
-                                            </span>
-                                            {remainingTime && (
-                                                <div className="flex items-center text-sm opacity-90">
-                                                    <Icon icon="mdi:timer-sand" className="w-4 h-4 mr-1 animate-spin" style={{animationDuration: '3s'}} />
-                                                    Being prepared
-                                                </div>
-                                            )}
+                                            </span> */}
+                                            <span className="text-2xl sm:text-3xl font-bold">Unknown Status</span>
                                         </>
                                     )}
                                 </div>
                             </div>
                         </div>
 
-                        {/* Order Status Card */}
-                        <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
-                            <div className="flex items-center justify-between mb-6">
-                                <h2 className="text-xl font-bold text-text-primary flex items-center">
-                                    <Icon icon="mdi:information-outline" className="w-6 h-6 mr-2 text-color-primary" />
+                        {order?.orderStatus === "Pending" && 
+                            <div>
+                                <AuthCodeInput onSubmit={handleAuthCodeSubmit} />
+                            </div>
+                        }
+
+                        {/* Order Info Card */}
+                        <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-4 sm:p-6">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                                <h2 className="text-lg sm:text-xl font-bold text-text-primary flex items-center">
+                                    <Icon icon="mdi:information-outline" className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-color-primary flex-shrink-0" />
                                     Order Information
                                 </h2>
-                                <div className={`flex items-center px-4 py-2 rounded-full font-medium text-sm ${
+                                <div className={`flex items-center px-3 sm:px-4 py-2 rounded-full font-medium text-xs sm:text-sm self-start sm:self-auto ${
                                     order.orderStatus === "Ready" 
                                         ? "bg-green-100 text-green-800" 
                                         : "bg-yellow-100 text-yellow-800"
                                 }`}>
                                     <Icon 
                                         icon={order.orderStatus === "Ready" ? "mdi:check-circle" : "mdi:clock-outline"} 
-                                        className="w-4 h-4 mr-2" 
+                                        className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2 flex-shrink-0" 
                                     />
-                                    {order.orderStatus}
+                                    <span className="truncate">{order.orderStatus}</span>
                                 </div>
                             </div>
 
@@ -166,7 +295,7 @@ export default function Order(){
                                     <div className="flex items-center">
                                         <Icon icon="mdi:store" className="w-5 h-5 mr-3 text-color-primary" />
                                         <div>
-                                            <p className="text-sm text-text-muted">Restaurant</p>
+                                            <p className="text-sm text-text-muted">Cafe</p>
                                             <p className="font-semibold text-text-primary">{order.restaurantName}</p>
                                         </div>
                                     </div>
@@ -234,6 +363,17 @@ export default function Order(){
                             )}
                         </div>
 
+                        {/* Reservation Navigation Button */}
+                        {reservationId && (
+                            <button
+                                className="px-6 py-3 border border-primary rounded-lg font-semibold text-base shadow-md hover:bg-primary-light transition-colors flex items-center gap-2 w-full"
+                                onClick={() => handleOpeningReservationGroup()}
+                            >
+                                <Icon icon="mdi:table-chair" className="w-5 h-5" />
+                                Open Reservation Group
+                            </button>
+                        )}
+
                         {/* Order Items Card */}
                         <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                             <h2 className="text-xl font-bold text-text-primary mb-6 flex items-center">
@@ -245,47 +385,106 @@ export default function Order(){
                             </h2>
                             
                             <div className="space-y-4">
-                                {order.orderItems.map((item, index) => (
-                                    <div 
-                                        key={item.item.id} 
-                                        className="flex items-center justify-between p-4 bg-bg-secondary rounded-lg hover:shadow-md transition-shadow duration-200"
-                                        style={{animationDelay: `${index * 0.1}s`}}
-                                    >
-                                        <div className="flex items-center">
-                                            <div className="w-12 h-12 bg-color-primary bg-opacity-10 rounded-full flex items-center justify-center mr-4">
-                                                <Icon icon="mdi:food-variant" className="w-6 h-6 text-color-primary" />
+                                {order.orderItems.map((item, index) => {
+                                    const subtotalBeforeTax = item.item.price * item.quantity;
+                                    const subtotalAfterTax = subtotalBeforeTax + (subtotalBeforeTax * taxFee);
+                                    
+                                    return (
+                                        <div 
+                                            key={item.item.id} 
+                                            className="p-4 bg-bg-secondary rounded-lg hover:shadow-md transition-shadow duration-200"
+                                            style={{animationDelay: `${index * 0.1}s`}}
+                                        >
+                                            {/* Mobile and Desktop Layout */}
+                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                                {/* Item Info */}
+                                                <div className="flex items-center flex-1">
+                                                    <div className="w-12 h-12 bg-color-primary bg-opacity-10 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                                        <Icon icon="mdi:food-variant" className="w-6 h-6 text-color-primary" />
+                                                    </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <h3 className="font-semibold text-text-primary truncate">{item.item.name}</h3>
+                                                        <p className="text-sm text-text-muted">
+                                                            {item.item.price.toFixed(2)} L.E each
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                
+                                                {/* Quantity and Price Info */}
+                                                <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+                                                    {/* Quantity */}
+                                                    <div className="flex items-center sm:justify-center">
+                                                        <span className="text-sm text-text-muted mr-2">Qty:</span>
+                                                        <span className="font-bold text-color-primary text-lg">{item.quantity}</span>
+                                                    </div>
+                                                    
+                                                    {/* Price Details */}
+                                                    <div className="text-left sm:text-right min-w-0">
+                                                        <p className="font-medium text-text-primary text-sm">
+                                                            {subtotalBeforeTax.toFixed(2)} L.E (before tax)
+                                                        </p>
+                                                        <p className="font-semibold text-text-primary">
+                                                            {subtotalAfterTax.toFixed(2)} L.E (after tax)
+                                                        </p>
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <div>
-                                                <h3 className="font-semibold text-text-primary">{item.item.name}</h3>
-                                                <p className="text-sm text-text-muted">
-                                                    ${item.item.price.toFixed(2)} each
-                                                </p>
-                                            </div>
+
+                                            {customization && customization.items[item.itemId] && (
+                                                <div className="mt-4 p-3 bg-bg-secondary rounded-xl border border-border-light w-full">
+                                                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                                                        <span className="text-xs font-semibold text-color-primary flex-shrink-0">Customizations:</span>
+                                                        <div className="flex flex-wrap gap-2">
+                                                            {Object.keys(customization.items[item.itemId]).map((custKey, custIndex) => (
+                                                                <span key={custIndex} className="inline-block px-2 sm:px-3 py-1 rounded-full bg-color-primary/10 text-color-primary text-xs font-medium border border-color-primary">
+                                                                    {custKey}: {customization.items[item.itemId][custKey]}
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+
                                         </div>
-                                        
-                                        <div className="text-right">
-                                            <div className="flex items-center">
-                                                <span className="text-sm text-text-muted mr-2">Qty:</span>
-                                                <span className="font-bold text-color-primary text-lg">{item.quantity}</span>
-                                            </div>
-                                            <p className="font-semibold text-text-primary">
-                                                ${(item.item.price * item.quantity).toFixed(2)}
-                                            </p>
-                                        </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
 
                             {/* Order Total */}
                             <div className="mt-6 pt-6 border-t border-border-light">
-                                <div className="flex justify-between items-center">
-                                    <div className="flex items-center">
-                                        <Icon icon="mdi:calculator" className="w-5 h-5 mr-2 text-color-primary" />
-                                        <span className="text-lg font-semibold text-text-primary">Total Amount</span>
+                                <div className="space-y-3">
+                                    {/* Subtotal (before tax) */}
+                                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                                        <div className="flex items-center">
+                                            <Icon icon="mdi:calculator-variant" className="w-5 h-5 mr-2 text-color-primary flex-shrink-0" />
+                                            <span className="text-sm sm:text-base font-medium text-text-primary">Subtotal (before tax)</span>
+                                        </div>
+                                        <span className="text-base sm:text-lg font-semibold text-text-primary ml-7 sm:ml-0">
+                                            {(order.totalAmount * (1 - taxFee)).toFixed(2)} L.E
+                                        </span>
                                     </div>
-                                    <span className="text-2xl font-bold text-color-primary">
-                                        ${order.orderItems.reduce((total, item) => total + (item.item.price * item.quantity), 0).toFixed(2)}
-                                    </span>
+                                    
+                                    {/* Tax */}
+                                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                                        <div className="flex items-center">
+                                            <Icon icon="mdi:percent" className="w-5 h-5 mr-2 text-color-primary flex-shrink-0" />
+                                            <span className="text-sm sm:text-base font-medium text-text-primary">Tax ({(taxFee*100).toFixed(1)}%)</span>
+                                        </div>
+                                        <span className="text-base sm:text-lg font-semibold text-text-primary ml-7 sm:ml-0">
+                                            +{(order.totalAmount * (taxFee)).toFixed(2)} L.E
+                                        </span>
+                                    </div>
+                                    
+                                    {/* Total (after tax) */}
+                                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 pt-3 border-t border-border-light">
+                                        <div className="flex items-center">
+                                            <Icon icon="mdi:calculator" className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-color-primary flex-shrink-0" />
+                                            <span className="text-base sm:text-lg font-bold text-text-primary">Total Amount (after tax)</span>
+                                        </div>
+                                        <span className="text-xl sm:text-2xl font-bold text-color-primary ml-7 sm:ml-0">
+                                            {order.totalAmount.toFixed(2)} L.E
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -325,7 +524,7 @@ export default function Order(){
                         </div>
 
                         {/* Cancel Order Button */}
-                        {order?.orderStatus === "queued" && (
+                        {(order?.orderStatus === "Queued" || order?.orderStatus === "Pending") && (
                             <div className="bg-bg-card rounded-xl border border-border-light shadow-shadow-md p-6">
                                 <button 
                                     type="button"

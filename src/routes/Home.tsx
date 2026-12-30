@@ -25,12 +25,12 @@ export default function Home(){
     };
 
     useEffect(() => {
-        if (isAuthenticated && user && token) {
+        if (isAuthenticated()) {
             fetchUserOrders();
         } else {
             setLoading(false);
         }
-    }, [isAuthenticated, user, token]);
+    }, [user, token]);
 
     useEffect(() => {
         if (activeTab === 'branches' && branches.length === 0) {
@@ -76,7 +76,7 @@ export default function Home(){
         }
     };
 
-    if (!isAuthenticated) {
+    if (!isAuthenticated()) {
         // Not logged in - show welcome screen
         return (
             <div className="min-h-screen bg-bg-secondary">
@@ -135,7 +135,7 @@ export default function Home(){
 
                     <Link 
                         to="/login" 
-                        className="inline-flex items-center px-8 py-4 bg-color-primary text-white font-semibold rounded-xl hover:bg-primary-light transform hover:-translate-y-1 transition-all duration-200 shadow-lg"
+                        className="inline-flex items-center px-8 py-4 bg-primary text-white font-semibold rounded-xl hover:bg-primary-light transform hover:-translate-y-1 transition-all duration-200 shadow-lg"
                     >
                         <Icon icon="mdi:login" className="w-5 h-5 mr-2" />
                         Get Started
@@ -328,7 +328,7 @@ export default function Home(){
                                                 <p className="text-text-secondary mb-4">Start your food journey by placing your first order!</p>
                                                 <Link 
                                                     to="/branches" 
-                                                    className="inline-flex items-center px-6 py-3 bg-color-primary text-white rounded-lg hover:bg-primary-light transition-colors duration-200"
+                                                    className="inline-flex items-center px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-light transition-colors duration-200"
                                                 >
                                                     <Icon icon="mdi:store" className="w-5 h-5 mr-2" />
                                                     Browse Restaurants

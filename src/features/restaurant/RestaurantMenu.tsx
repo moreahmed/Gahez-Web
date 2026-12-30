@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import api from "../../utils/api";
 import IMenuItem from "../../interfaces/IMenuItem";
 import FileService from "../../services/fileService";
@@ -10,6 +10,8 @@ export default function RestaurantMenu() {
     const [menuItems, setMenuItems] = useState<IMenuItem[]>([]);
     const [categories, setCategories] = useState<string[]>([]);
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+    const [searchParams] = useSearchParams();
+    const tableParam = searchParams.get("table");
 
     useEffect(() => {
         const fetchMenuItems = async () => {
@@ -99,51 +101,62 @@ export default function RestaurantMenu() {
 
             {/* Menu Items Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {menuItems.filter(item => item.category === selectedCategory || selectedCategory === null).map(item => (
-                    <Link
-                        to={`/item/${item.id}`}
-                        className="border rounded-lg overflow-hidden hover:shadow-shadow-lg transition-transition duration-200 bg-bg-primary border-border-light" 
-                        key={item.id}
-                    >
-                        {/* Item Image */}
-                        <div className="aspect-w-16 aspect-h-12 overflow-hidden">
-                            <img 
-                                src={item.image} 
-                                alt={item.name}
-                                className="w-full h-48 object-cover"
-                            />
+                {menuItems.filter(item => item.category === selectedCategory || selectedCategory === null).map(item => {
+                    const isUnavailable = item.isAvailable === false;
+                    return (
+                        <div
+                            key={item.id}
+                            className={`relative border rounded-lg overflow-hidden transition duration-200 bg-bg-primary border-border-light ${isUnavailable ? 'opacity-60 pointer-events-none' : 'hover:shadow-shadow-lg'}`}
+                        >
+                            <Link
+                                to={`/item/${item.id}${tableParam ? `?table=${tableParam}` : ''}`}
+                                tabIndex={isUnavailable ? -1 : 0}
+                                className="block focus:outline-none"
+                            >
+                                {/* Item Image */}
+                                <div className="aspect-w-16 aspect-h-12 overflow-hidden">
+                                    <img 
+                                        src={item.image} 
+                                        alt={item.name}
+                                        className="w-full h-48 object-cover"
+                                    />
+                                    {isUnavailable && (
+                                        <span className="absolute top-2 left-2 bg-red-100 text-red-600 px-3 py-1 rounded-full font-semibold text-xs z-10">Out of Stock</span>
+                                    )}
+                                </div>
+
+                                {/* Item Details */}
+                                <div className="p-4">
+                                    <div className="flex justify-between items-start mb-2">
+                                        <h3 className="text-lg font-semibold text-text-primary">
+                                            {item.name}
+                                        </h3>
+                                        <span className="text-xl font-bold text-color-primary">
+                                            {item.price} L.E.
+                                        </span>
+                                    </div>
+
+                                    {/* Preparation Time */}
+                                    <div className="flex items-center space-x-2 mt-3">
+                                        <svg className="w-4 h-4 text-text-muted" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                                        </svg>
+                                        <span className="text-sm text-text-muted">
+                                            {item.preparationTime} mins prep time
+                                        </span>
+                                    </div>
+
+                                    {/* Category Badge */}
+                                    <div className="mt-3">
+                                        <span className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-color-accent text-text-white">
+                                            {item.category}
+                                        </span>
+                                    </div>
+                                </div>
+                            </Link>
                         </div>
-
-                        {/* Item Details */}
-                        <div className="p-4">
-                            <div className="flex justify-between items-start mb-2">
-                                <h3 className="text-lg font-semibold text-text-primary">
-                                    {item.name}
-                                </h3>
-                                <span className="text-xl font-bold text-color-primary">
-                                    {item.price} L.E.
-                                </span>
-                            </div>
-
-                            {/* Preparation Time */}
-                            <div className="flex items-center space-x-2 mt-3">
-                                <svg className="w-4 h-4 text-text-muted" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                                </svg>
-                                <span className="text-sm text-text-muted">
-                                    {item.preparationTime} mins prep time
-                                </span>
-                            </div>
-
-                            {/* Category Badge */}
-                            <div className="mt-3">
-                                <span className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-color-accent text-text-white">
-                                    {item.category}
-                                </span>
-                            </div>
-                        </div>
-                    </Link>
-                ))}
+                    );
+                })}
             </div>
 
             {/* Empty State */}
