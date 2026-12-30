@@ -14,6 +14,9 @@ import Orders from './routes/Orders'
 import Order from './routes/Order'
 import DeliverConfirmation from './features/order/DeliverConfirmation'
 import Home from './routes/Home'
+
+import OrderReportRoute from './routes/OrderReportRoute'
+
 import TableReservation from './routes/TableReservation'
 import { ReservationContextProvider } from './features/table-reservation/share-reservation/Reservation.context'
 import ShareReservationVerification from './routes/ShareReservationVerification'
@@ -76,7 +79,14 @@ function App() {
                     <DeliverConfirmation />
                   </ProtectedRoute>
                 } />
-                
+
+                <Route path="/order/report" element={
+                  <ProtectedRoute>
+                    <OrderReportRoute />
+                  </ProtectedRoute>
+                }
+                />
+
               </Route>
             </Routes>
             
